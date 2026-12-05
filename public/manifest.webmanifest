@@ -1,0 +1,24 @@
+{
+  "name": "PACS-Ready",
+  "short_name": "PACS-Ready",
+  "description": "Simple harvest and PACS readiness helper for paddy and wheat farmers in Bihar.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#faf8f5",
+  "theme_color": "#14532d",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

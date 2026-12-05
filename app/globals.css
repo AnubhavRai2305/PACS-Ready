@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+:root {
+  --bg-cream: #faf8f5;
+  --surface: #ffffff;
+  --ink: #0f172a;
+  --muted: #334155;
+  --green-primary: #14532d;
+  --green-hover: #166534;
+  --amber-accent: #b45309;
+  --amber-bg: #fef3c7;
+  --border-subtle: #cbd5e1;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+html.large-text {
+  font-size: 19px;
+}
+
+body {
+  background-color: var(--bg-cream);
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: 3px solid #14532d;
+  outline-offset: 2px;
+}
