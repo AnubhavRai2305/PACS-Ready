@@ -7,6 +7,7 @@ import { LanguageProvider } from "@/components/LanguageProvider";
 import LanguageSelector from "@/components/LanguageSelector";
 import NavLinks from "@/components/NavLinks";
 import SwRegister from "@/components/SwRegister";
+import FooterInfo from "@/components/FooterInfo";
 import "./globals.css";
 
 const inter = Inter({
@@ -107,12 +108,7 @@ export default function RootLayout({
           <footer className="bg-slate-900 text-slate-100 mt-12 border-t-4 border-[#14532d]">
           <div className="max-w-4xl mx-auto px-4 py-8 space-y-4">
             <NavLinks variant="footer" />
-            <p className="text-base text-slate-200">
-              <strong>Estimate only:</strong> PACS-Ready is a planning helper, not official PACS, MSP, or government advice. Always confirm moisture limits, rates, and required papers with your local PACS office.
-            </p>
-            <p className="text-sm text-slate-300">
-              Privacy: No personal details are saved on our servers.
-            </p>
+            <FooterInfo />
           </div>
         </footer>
 

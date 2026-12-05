@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useLanguage } from "@/components/LanguageProvider";
+import { PAGE_TRANSLATIONS } from "@/lib/i18n-pages";
 
 export default function HomeHero() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
 
   return (
     <section className="bg-white border-2 border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm space-y-5">
@@ -36,7 +37,7 @@ export default function HomeHero() {
       </div>
 
       <p className="text-sm text-slate-600">
-        No sign-up needed. Works with taps, not typing. Works offline after first visit.
+        {PAGE_TRANSLATIONS[lang].home.noSignupNote}
       </p>
     </section>
   );

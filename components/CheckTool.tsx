@@ -8,6 +8,7 @@ import {
 } from "@/lib/decide";
 import { fetchDistrictWeather, getCachedWeather } from "@/lib/weather";
 import { useLanguage } from "@/components/LanguageProvider";
+import { PAGE_TRANSLATIONS } from "@/lib/i18n-pages";
 import rulesJson from "@/config/rules.json";
 import districtsJson from "@/config/districts.json";
 import type {
@@ -108,6 +109,7 @@ function parseOptionalFloat(raw: string): number | null {
 
 export default function CheckTool() {
   const { lang, t } = useLanguage();
+  const cp = PAGE_TRANSLATIONS[lang].checkPage;
   const [crop, setCrop] = useState<Crop>("paddy");
   const [districtId, setDistrictId] = useState<string>("");
   const [wetness, setWetness] = useState<Wetness>("slightly_damp");
@@ -194,7 +196,7 @@ export default function CheckTool() {
     setIsChecking(false);
 
     if (!online) {
-      setExplainNote("Offline mode: showing rule-based summary.");
+      setExplainNote(cp.offlineRuleSummary);
       return;
     }
 
@@ -211,7 +213,7 @@ export default function CheckTool() {
       });
 
       if (!res.ok) {
-        setExplainNote("Showing rule-based summary.");
+        setExplainNote(cp.ruleSummaryNote);
         return;
       }
 
@@ -220,12 +222,12 @@ export default function CheckTool() {
         setExplainLines(data.lines);
       }
       if (data.source === "fallback") {
-        setExplainNote(data.note || "Showing rule-based summary.");
+        setExplainNote(data.note || cp.ruleSummaryNote);
       } else {
         setExplainNote(null);
       }
     } catch {
-      setExplainNote("Showing rule-based summary.");
+      setExplainNote(cp.ruleSummaryNote);
     } finally {
       setExplainLoading(false);
     }
@@ -569,7 +571,7 @@ export default function CheckTool() {
               {t.check.actionTitles[result.action]}
             </span>
             <span className="text-sm font-medium text-slate-600">
-              District: {selectedDistrictName}
+              {cp.districtLabel} {selectedDistrictName}
             </span>
           </div>
 
@@ -582,7 +584,7 @@ export default function CheckTool() {
             ))}
             {explainLoading && (
               <p className="text-sm text-slate-600">
-                Checking clearer wording...
+                {cp.checkingWording}
               </p>
             )}
             {explainNote && !explainLoading && (
@@ -593,12 +595,12 @@ export default function CheckTool() {
           {/* Weather timestamp */}
           {weatherInfo && (
             <div className="text-sm text-slate-700 bg-slate-50 px-4 py-3 rounded-xl border border-slate-200">
-              <strong>Weather status:</strong>{" "}
+              <strong>{cp.weatherStatusLabel}</strong>{" "}
               {weatherInfo.updatedAt
-                ? `Weather last updated ${formatWeatherTimestamp(
+                ? `${t.check.weatherLastUpdated} ${formatWeatherTimestamp(
                     weatherInfo.updatedAt
                   )} (${weatherInfo.source})`
-                : "Weather unavailable — estimate uses grain condition and loan inputs only."}
+                : cp.weatherUnavailable}
             </div>
           )}
 
@@ -618,7 +620,7 @@ export default function CheckTool() {
           <div className="border-t border-slate-200 pt-4 space-y-2">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-xl font-bold text-slate-900">
-                Price comparison vs MSP
+                {cp.priceComparisonHeading}
               </h2>
               {result.inputsUsed.mspPerQuintal === null && (
                 <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold uppercase bg-amber-100 text-amber-950 border border-amber-400">
@@ -642,8 +644,8 @@ export default function CheckTool() {
             ) : (
               <p className="text-base text-slate-700">
                 {result.inputsUsed.mspPerQuintal === null
-                  ? "Official MSP is not verified in this tool yet, so money difference vs MSP is hidden."
-                  : "Enter a local trader price and quantity in the optional section to see the price difference."}
+                  ? cp.mspHiddenNote
+                  : cp.mspEnterPriceNote}
               </p>
             )}
           </div>
@@ -661,7 +663,7 @@ export default function CheckTool() {
               )}
             </div>
             <p className="text-sm text-slate-600">
-              Confirm the exact list with your local PACS office before going.
+              {cp.checklistConfirmNote}
             </p>
             <ul className="space-y-2">
               {result.checklist.map((item) => {
@@ -711,29 +713,29 @@ export default function CheckTool() {
             </summary>
             <div className="mt-3 space-y-2 text-sm text-slate-800">
               <p>
-                <strong>Crop:</strong> {result.inputsUsed.crop} |{" "}
-                <strong>Wetness:</strong> {result.inputsUsed.wetness} |{" "}
-                <strong>Registered:</strong> {result.inputsUsed.pacsRegistered}
+                <strong>{cp.cropLabel}</strong> {result.inputsUsed.crop} |{" "}
+                <strong>{cp.wetnessLabel}</strong> {result.inputsUsed.wetness} |{" "}
+                <strong>{cp.registeredLabel}</strong> {result.inputsUsed.pacsRegistered}
               </p>
               <p>
-                <strong>Drying days assumed:</strong> {result.dryingDaysUsed} |{" "}
-                <strong>PACS buffer days:</strong> {result.buffer} |{" "}
-                <strong>Total days needed:</strong> {result.daysNeeded}
+                <strong>{cp.dryingDaysLabel}</strong> {result.dryingDaysUsed} |{" "}
+                <strong>{cp.bufferDaysLabel}</strong> {result.buffer} |{" "}
+                <strong>{cp.totalDaysLabel}</strong> {result.daysNeeded}
               </p>
               <p>
-                <strong>First good drying day index:</strong>{" "}
+                <strong>{cp.firstGoodDayLabel}</strong>{" "}
                 {result.firstGoodDayIndex !== null
-                  ? `Day ${result.firstGoodDayIndex}`
-                  : "None in forecast"}
+                  ? `${cp.dayPrefix} ${result.firstGoodDayIndex}`
+                  : cp.noneInForecast}
                 {" | "}
-                <strong>Earliest finish day:</strong>{" "}
+                <strong>{cp.earliestFinishLabel}</strong>{" "}
                 {result.earliestFinishDay !== null
-                  ? `Day ${result.earliestFinishDay}`
-                  : "Not estimated"}
+                  ? `${cp.dayPrefix} ${result.earliestFinishDay}`
+                  : cp.notEstimated}
               </p>
               <p>
-                <strong>Flags:</strong>{" "}
-                {result.flags.length > 0 ? result.flags.join(", ") : "None"}
+                <strong>{cp.flagsLabel}</strong>{" "}
+                {result.flags.length > 0 ? result.flags.join(", ") : cp.noneLabel}
               </p>
             </div>
           </details>
