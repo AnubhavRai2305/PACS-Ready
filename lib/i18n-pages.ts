@@ -104,9 +104,9 @@ export interface PageTranslations {
 export const PAGE_TRANSLATIONS: Record<LanguageCode, PageTranslations> = {
   en: {
     footer: {
-      estimateOnly: "Estimate only:",
+      estimateOnly: "Planning estimate:",
       estimateText:
-        "PACS-Ready is a planning helper, not official PACS, MSP, or government advice. Always confirm moisture limits, rates, and required papers with your local PACS office.",
+        "PACS-Ready helps you plan. It is not an official tool. The PACS centre's own meter and office make the final decision on moisture, rates and documents. Please confirm with your local PACS office before you travel.",
       privacyText: "Privacy: No personal details are saved on our servers.",
     },
     home: {
@@ -137,9 +137,9 @@ export const PAGE_TRANSLATIONS: Record<LanguageCode, PageTranslations> = {
       title: "Check Your Grain Readiness",
       intro:
         "This tool checks your crop, grain dampness, 5-day local rain forecast for your Bihar district, PACS registration, and any urgent loan deadline.",
-      estimateLabel: "Estimate only:",
+      estimateLabel: "Planning estimate:",
       estimateText:
-        "This is a simple planning guide, not official PACS or government advice. Confirm moisture limits, MSP rates, and documents with your local PACS office.",
+        "PACS-Ready helps you plan. It is not an official tool. The PACS centre's own meter and office make the final decision on moisture, rates and documents. Please confirm with your local PACS office before you travel.",
       districtLabel: "District:",
       weatherStatusLabel: "Weather status:",
       weatherUnavailable:

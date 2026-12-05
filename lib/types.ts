@@ -72,6 +72,16 @@ export interface FarmerInput {
   districtId: string;
 }
 
+export type QuestionCategory = "registration" | "moisture" | "payment" | "general";
+
+export interface PacsQuestion {
+  id: string;
+  category: QuestionCategory;
+  text: string;
+  verified: boolean;
+  source_note: string;
+}
+
 export type DecisionFlag =
   | "UNVERIFIED_MSP"
   | "UNVERIFIED_MOISTURE_LIMIT"
@@ -81,7 +91,8 @@ export type DecisionFlag =
   | "APPROXIMATE_DISTRICT_COORDS"
   | "WEATHER_CACHED"
   | "WEATHER_UNAVAILABLE"
-  | "REGISTRATION_UNCONFIRMED";
+  | "REGISTRATION_UNCONFIRMED"
+  | `registration:${PacsRegistration}`;
 
 export interface DecisionInputsUsed {
   crop: Crop;
@@ -110,6 +121,7 @@ export interface DecisionResult {
   firstGoodDayIndex: number | null;
   earliestFinishDay: number | null;
   checklist: ChecklistItem[];
+  questionsToAsk: PacsQuestion[];
   gapPerQuintal: number | null;
   totalGap: number | null;
   flags: DecisionFlag[];

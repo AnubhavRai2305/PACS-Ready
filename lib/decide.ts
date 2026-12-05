@@ -1,3 +1,4 @@
+import pacsQuestionsJson from "../config/pacs-questions.json";
 import type {
   ActionType,
   Crop,
@@ -5,11 +6,14 @@ import type {
   DecisionInputsUsed,
   DecisionResult,
   FarmerInput,
+  PacsQuestion,
   PacsRegistration,
   RulesConfig,
   WeatherSummary,
   Wetness,
 } from "./types";
+
+const DEFAULT_PACS_QUESTIONS = pacsQuestionsJson as PacsQuestion[];
 
 const VALID_CROPS: readonly Crop[] = ["paddy", "wheat"];
 const VALID_WETNESS: readonly Wetness[] = ["dry", "slightly_damp", "wet"];
@@ -154,12 +158,53 @@ export function validateFarmerInput(
 }
 
 /**
+ * Selects 3 to 5 generic PACS questions ordered by the farmer's situation.
+ */
+export function selectPacsQuestions(
+  input: FarmerInput,
+  action: ActionType,
+  allQuestions: PacsQuestion[] = DEFAULT_PACS_QUESTIONS
+): PacsQuestion[] {
+  const priorityOrder: string[] = [];
+
+  if (input.pacsRegistered !== "yes") {
+    priorityOrder.push("registration");
+  }
+  if (input.wetness === "slightly_damp" || input.wetness === "wet") {
+    priorityOrder.push("moisture");
+  }
+  if (input.loanDueInDays != null || action === "SELL_TO_TRADER") {
+    priorityOrder.push("payment");
+  }
+  if (!priorityOrder.includes("moisture")) {
+    priorityOrder.push("moisture");
+  }
+  if (!priorityOrder.includes("registration")) {
+    priorityOrder.push("registration");
+  }
+  if (!priorityOrder.includes("payment")) {
+    priorityOrder.push("payment");
+  }
+  priorityOrder.push("general");
+
+  const ordered = [...allQuestions].sort((a, b) => {
+    const rankA = priorityOrder.indexOf(a.category);
+    const rankB = priorityOrder.indexOf(b.category);
+    return (rankA === -1 ? 99 : rankA) - (rankB === -1 ? 99 : rankB);
+  });
+
+  const targetCount = Math.min(5, Math.max(3, ordered.length >= 4 ? 4 : ordered.length));
+  return ordered.slice(0, targetCount).map((q) => ({ ...q }));
+}
+
+/**
  * Pure decision engine that determines the recommended harvest action for a farmer.
  */
 export function decideHarvestAction(
   input: FarmerInput,
   rules: RulesConfig,
-  weather: WeatherSummary
+  weather: WeatherSummary,
+  questions: PacsQuestion[] = DEFAULT_PACS_QUESTIONS
 ): DecisionResult {
   const mspEntry = rules.mspPerQuintal[input.crop];
   const moistureEntry = rules.maxMoisturePercent[input.crop];
@@ -247,6 +292,8 @@ export function decideHarvestAction(
     weatherUpdatedAt: weather.updatedAt,
   };
 
+  const questionsToAsk = selectPacsQuestions(input, action, questions);
+
   return {
     action,
     reasonLines,
@@ -257,6 +304,7 @@ export function decideHarvestAction(
     firstGoodDayIndex: weather.firstGoodDayIndex,
     earliestFinishDay,
     checklist: rules.checklist.map((item) => ({ ...item })),
+    questionsToAsk,
     gapPerQuintal,
     totalGap,
     flags,
@@ -331,25 +379,29 @@ function buildSteps(action: ActionType, ctx: StepContext): string[] {
     steps.push("Weigh your grain and get a written receipt.");
     steps.push("Pay your due loan on time to avoid penalty.");
   } else if (action === "GO_TO_PACS_NOW") {
-    steps.push("Pack your dry grain in clean bags.");
-    steps.push("Take your documents and go to your PACS centre.");
-    steps.push("Get your grain moisture tested at the PACS centre.");
+    if (ctx.pacsRegistered !== "yes") {
+      steps.push("Confirm your PACS registration first");
+      steps.push("Pack dry grain in clean bags and bring your documents.");
+      steps.push("Get your grain moisture tested at the PACS centre.");
+    } else {
+      steps.push("Pack your dry grain in clean bags.");
+      steps.push("Take your documents and go to your PACS centre.");
+      steps.push("Get your grain moisture tested at the PACS centre.");
+    }
   } else {
+    if (ctx.pacsRegistered !== "yes") {
+      steps.push("Confirm your PACS registration first");
+    }
     steps.push(
-      `Spread grain thinly in sun starting Day ${ctx.resolvedFirstGoodDay} and turn it often.`
+      `Spread grain thinly in sun starting Day ${ctx.resolvedFirstGoodDay} and cover it if rain starts.`
     );
-    steps.push("Cover or store grain if rain starts.");
     steps.push(
       `Take dried grain and documents to PACS around Day ${ctx.earliestFinishDay}.`
     );
   }
 
-  if (ctx.pacsRegistered !== "yes" && action !== "SELL_TO_TRADER") {
-    steps.unshift("Confirm your PACS registration first");
-  }
-
   steps.push("The PACS centre's own meter decides. This is an estimate.");
-  return steps;
+  return steps.slice(0, 4);
 }
 
 function buildFlags(
@@ -383,6 +435,8 @@ function buildFlags(
     flags.push("WEATHER_UNAVAILABLE");
   }
 
+  flags.push(`registration:${input.pacsRegistered}`);
+
   if (input.pacsRegistered !== "yes") {
     flags.push("REGISTRATION_UNCONFIRMED");
   }
@@ -401,19 +455,39 @@ const ACTION_LABELS: Record<ActionType, string> = {
  */
 export function formatDecisionSummaryText(
   result: DecisionResult,
-  districtName: string
+  districtName: string,
+  options?: { dateStr?: string; farmerName?: string }
 ): string {
+  const dateStr = options?.dateStr ?? new Date().toISOString().slice(0, 10);
+  const farmerName = options?.farmerName?.trim();
+
   const lines: string[] = [
     `PACS-Ready Summary (${districtName})`,
+    `Date: ${dateStr}`,
+  ];
+
+  if (farmerName) {
+    lines.push(`Farmer: ${farmerName}`);
+  }
+
+  lines.push(
     `Crop: ${result.inputsUsed.crop}`,
-    `Action: ${ACTION_LABELS[result.action]}`,
+    `Grain feel: ${result.inputsUsed.wetness}`,
+    `Registration status: ${result.inputsUsed.pacsRegistered}`,
+    `Recommended action: ${ACTION_LABELS[result.action]}`,
     "",
     "Why:",
     ...result.reasonLines.map((line) => `- ${line}`),
     "",
-    "Next steps:",
+    "Your next steps:",
     ...result.steps.map((step, index) => `${index + 1}. ${step}`),
-  ];
+    "",
+    "Questions to ask your PACS:",
+    ...result.questionsToAsk.map((q) => `- [ ] ${q.text}`),
+    "",
+    "Checklist:",
+    ...result.checklist.map((item) => `- [ ] ${item.label}`)
+  );
 
   if (result.gapPerQuintal != null) {
     lines.push("");
@@ -424,6 +498,11 @@ export function formatDecisionSummaryText(
       lines.push(`Estimated total difference: Rs ${result.totalGap}`);
     }
   }
+
+  lines.push("");
+  lines.push(
+    "PACS-Ready helps you plan. It is not an official tool. The PACS centre makes the final decision."
+  );
 
   return lines.join("\n");
 }

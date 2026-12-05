@@ -134,7 +134,11 @@ export default function CheckTool() {
   const [explainLoading, setExplainLoading] = useState<boolean>(false);
 
   const [checkedDocs, setCheckedDocs] = useState<Record<string, boolean>>({});
+  const [checkedQuestions, setCheckedQuestions] = useState<Record<string, boolean>>({});
   const [copied, setCopied] = useState<boolean>(false);
+
+  const [helperMode, setHelperMode] = useState<boolean>(false);
+  const [farmerName, setFarmerName] = useState<string>("");
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -193,6 +197,7 @@ export default function CheckTool() {
     setSelectedDistrictName(district.name);
     setExplainLines(decision.reasonLines);
     setCheckedDocs({});
+    setCheckedQuestions({});
     setIsChecking(false);
 
     if (!online) {
@@ -233,20 +238,96 @@ export default function CheckTool() {
     }
   }
 
+  async function copyTextToClipboard(text: string): Promise<boolean> {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {
+      // Fallback below for mobile webviews / older browsers.
+    }
+    try {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(textarea);
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+
   async function handleCopySummary() {
     if (!result) return;
-    const text = formatDecisionSummaryText(result, selectedDistrictName);
-    try {
-      await navigator.clipboard.writeText(text);
+    const text = formatDecisionSummaryText(result, selectedDistrictName, {
+      farmerName: helperMode ? farmerName : undefined,
+    });
+    const ok = await copyTextToClipboard(text);
+    if (ok) {
       setCopied(true);
       setTimeout(() => setCopied(false), 3000);
-    } catch {
-      setCopied(false);
     }
+  }
+
+  async function handleShareSummary() {
+    if (!result) return;
+    const text = formatDecisionSummaryText(result, selectedDistrictName, {
+      farmerName: helperMode ? farmerName : undefined,
+    });
+    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+      try {
+        await navigator.share({
+          title: "PACS-Ready Summary",
+          text,
+        });
+        return;
+      } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") {
+          return;
+        }
+      }
+    }
+    await handleCopySummary();
+  }
+
+  function handleResetForAnotherFarmer() {
+    setCrop("paddy");
+    setDistrictId("");
+    setWetness("slightly_damp");
+    setDaysSinceHarvest(0);
+    setMoisturePercent("");
+    setPacsRegistered("yes");
+    setShowOptional(false);
+    setLoanAmount("");
+    setLoanDueInDays("");
+    setTraderPricePerQuintal("");
+    setQuantityQuintals("");
+    setFarmerName("");
+    setFormError(null);
+    setResult(null);
+    setWeatherInfo(null);
+    setExplainLines(null);
+    setExplainNote(null);
+    setCheckedDocs({});
+    setCheckedQuestions({});
+    setCopied(false);
   }
 
   function toggleChecklistItem(id: string) {
     setCheckedDocs((prev) => ({
+      ...prev,
+      [id]: !prev[id],
+    }));
+  }
+
+  function toggleQuestionItem(id: string) {
+    setCheckedQuestions((prev) => ({
       ...prev,
       [id]: !prev[id],
     }));
@@ -258,6 +339,54 @@ export default function CheckTool() {
 
   return (
     <div className="space-y-8">
+      {/* Optional Helper Mode */}
+      <div className="bg-white border-2 border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => setHelperMode((prev) => !prev)}
+            aria-pressed={helperMode}
+            className={`min-h-[48px] px-4 py-2 rounded-xl border-2 font-semibold text-base transition-colors cursor-pointer ${
+              helperMode
+                ? "bg-[#14532d] text-white border-[#14532d]"
+                : "bg-slate-50 text-slate-900 border-slate-300 hover:bg-slate-100"
+            }`}
+          >
+            {t.check.helperToggle}
+          </button>
+
+          {helperMode && (
+            <button
+              type="button"
+              onClick={handleResetForAnotherFarmer}
+              className="min-h-[48px] px-4 py-2 rounded-xl border-2 border-[#14532d] bg-white text-[#14532d] font-bold text-base hover:bg-green-50 cursor-pointer"
+            >
+              {t.check.checkAnotherFarmer}
+            </button>
+          )}
+        </div>
+
+        {helperMode && (
+          <div className="space-y-2 pt-1">
+            <label
+              htmlFor="helper-farmer-name"
+              className="block text-base font-semibold text-slate-900"
+            >
+              {t.check.helperNameLabel}
+            </label>
+            <input
+              id="helper-farmer-name"
+              type="text"
+              value={farmerName}
+              onChange={(e) => setFarmerName(e.target.value)}
+              placeholder={t.check.helperNamePlaceholder}
+              className="w-full min-h-[48px] px-4 py-2 rounded-xl border-2 border-slate-300 bg-white text-slate-900 text-base"
+            />
+            <p className="text-sm text-slate-600">{t.check.helperPrivacyNote}</p>
+          </div>
+        )}
+      </div>
+
       <form
         onSubmit={handleSubmit}
         noValidate
@@ -564,72 +693,93 @@ export default function CheckTool() {
           aria-label="Your PACS-Ready result"
           className={`bg-white border-2 ${actionDisplay.borderClass} rounded-2xl p-5 sm:p-7 space-y-6 shadow-md`}
         >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <span
-              className={`inline-block px-4 py-2 rounded-xl font-extrabold text-base tracking-wide ${actionDisplay.badgeClass}`}
-            >
-              {t.check.actionTitles[result.action]}
-            </span>
-            <span className="text-sm font-medium text-slate-600">
-              {cp.districtLabel} {selectedDistrictName}
-            </span>
-          </div>
-
-          {/* 3-line explanation */}
-          <div className="space-y-2 bg-[#faf8f5] p-4 rounded-xl border border-slate-200">
-            {(explainLines ?? result.reasonLines).map((line, index) => (
-              <p key={index} className="text-base font-medium text-slate-900">
-                {line}
-              </p>
-            ))}
-            {explainLoading && (
-              <p className="text-sm text-slate-600">
-                {cp.checkingWording}
-              </p>
+          {/* Registration first lead (when not registered/not sure and loan override did not win) */}
+          {result.inputsUsed.pacsRegistered !== "yes" &&
+            result.action !== "SELL_TO_TRADER" && (
+              <div
+                role="status"
+                className="bg-amber-50 border-2 border-amber-400 rounded-xl p-4 space-y-1"
+              >
+                <p className="text-lg font-extrabold text-amber-950">
+                  {t.check.regStepTitle}
+                </p>
+                <p className="text-base text-slate-900">{t.check.regStepWhy}</p>
+                <p className="text-sm text-slate-800">{t.check.regStepAsk}</p>
+              </div>
             )}
-            {explainNote && !explainLoading && (
-              <p className="text-sm text-slate-600">{explainNote}</p>
-            )}
-          </div>
 
-          {/* Weather timestamp */}
-          {weatherInfo && (
-            <div className="text-sm text-slate-700 bg-slate-50 px-4 py-3 rounded-xl border border-slate-200">
-              <strong>{cp.weatherStatusLabel}</strong>{" "}
-              {weatherInfo.updatedAt
-                ? `${t.check.weatherLastUpdated} ${formatWeatherTimestamp(
-                    weatherInfo.updatedAt
-                  )} (${weatherInfo.source})`
-                : cp.weatherUnavailable}
-            </div>
-          )}
-
-          {/* Step-by-step action list */}
+          {/* 1. Main action in one large line */}
           <div className="space-y-3">
-            <h2 className="text-xl font-bold text-slate-900">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600">
+              <p className="font-semibold text-slate-700">
+                {cp.districtLabel} {selectedDistrictName}
+                {helperMode && farmerName.trim()
+                  ? ` • ${farmerName.trim()}`
+                  : ""}
+              </p>
+              {weatherInfo && (
+                <p>
+                  {weatherInfo.updatedAt
+                    ? `${t.check.weatherLastUpdated} ${formatWeatherTimestamp(
+                        weatherInfo.updatedAt
+                      )} (${weatherInfo.source})`
+                    : cp.weatherUnavailable}
+                </p>
+              )}
+            </div>
+
+            <div className={`rounded-2xl p-4 sm:p-5 ${actionDisplay.badgeClass} shadow-xs`}>
+              <h2 className="font-extrabold text-xl sm:text-2xl tracking-wide">
+                {t.check.actionTitles[result.action]}
+              </h2>
+            </div>
+
+            <div className="space-y-2 bg-[#faf8f5] p-4 rounded-xl border border-slate-200">
+              {(explainLines ?? result.reasonLines).map((line, index) => (
+                <p key={index} className="text-base font-medium text-slate-900 leading-relaxed">
+                  {line}
+                </p>
+              ))}
+              {explainLoading && (
+                <p className="text-sm text-slate-600">{cp.checkingWording}</p>
+              )}
+              {explainNote && !explainLoading && (
+                <p className="text-sm text-slate-600">{explainNote}</p>
+              )}
+            </div>
+          </div>
+
+          {/* Registration warning when SELL_TO_TRADER wins */}
+          {result.inputsUsed.pacsRegistered !== "yes" &&
+            result.action === "SELL_TO_TRADER" && (
+              <div className="bg-amber-50 border border-amber-300 rounded-xl p-4 space-y-1">
+                <p className="text-base font-bold text-amber-950">
+                  {t.check.regStepTitle}
+                </p>
+                <p className="text-sm text-slate-800">
+                  {t.check.regStepWhy} {t.check.regStepAsk}
+                </p>
+              </div>
+            )}
+
+          {/* 2. Your next steps (max 4 numbered steps) */}
+          <div className="space-y-3">
+            <h3 className="text-xl font-bold text-slate-900">
               {t.check.stepsHeading}
-            </h2>
+            </h3>
             <ol className="list-decimal pl-6 space-y-2 text-base text-slate-800">
-              {result.steps.map((step, i) => (
+              {result.steps.slice(0, 4).map((step, i) => (
                 <li key={i}>{step}</li>
               ))}
             </ol>
           </div>
 
-          {/* Money gap vs MSP: ONLY shown when gapPerQuintal !== null */}
-          <div className="border-t border-slate-200 pt-4 space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-xl font-bold text-slate-900">
+          {/* 3. Money gap card (only when verified MSP & trader price exist) */}
+          {result.gapPerQuintal !== null && (
+            <div className="border-t border-slate-200 pt-4 space-y-2">
+              <h3 className="text-xl font-bold text-slate-900">
                 {cp.priceComparisonHeading}
-              </h2>
-              {result.inputsUsed.mspPerQuintal === null && (
-                <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold uppercase bg-amber-100 text-amber-950 border border-amber-400">
-                  unverified
-                </span>
-              )}
-            </div>
-
-            {result.gapPerQuintal !== null ? (
+              </h3>
               <div className="bg-green-50 border border-green-300 rounded-xl p-4 space-y-1">
                 <p className="text-base font-semibold text-slate-900">
                   Estimated difference vs MSP: ₹{result.gapPerQuintal} per quintal
@@ -641,30 +791,59 @@ export default function CheckTool() {
                   </p>
                 )}
               </div>
-            ) : (
-              <p className="text-base text-slate-700">
-                {result.inputsUsed.mspPerQuintal === null
-                  ? cp.mspHiddenNote
-                  : cp.mspEnterPriceNote}
-              </p>
-            )}
-          </div>
+            </div>
+          )}
 
-          {/* Document checklist */}
+          {/* 4. Questions to ask your PACS */}
           <div className="border-t border-slate-200 pt-4 space-y-3">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-xl font-bold text-slate-900">
+              <h3 className="text-xl font-bold text-slate-900">
+                {t.check.questionsHeading}
+              </h3>
+              <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold uppercase bg-amber-100 text-amber-950 border border-amber-400">
+                {t.check.unverifiedBadge}
+              </span>
+            </div>
+            <p className="text-sm text-slate-600">{t.check.questionsNote}</p>
+            <ul className="space-y-2">
+              {result.questionsToAsk.map((q) => {
+                const checked = Boolean(checkedQuestions[q.id]);
+                return (
+                  <li key={q.id}>
+                    <label className="flex items-center gap-3 min-h-[48px] px-3 py-2 rounded-xl border border-slate-200 bg-[#faf8f5] cursor-pointer hover:bg-slate-100">
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleQuestionItem(q.id)}
+                        className="w-5 h-5 accent-[#14532d] shrink-0"
+                      />
+                      <span
+                        className={`text-base ${
+                          checked ? "line-through text-slate-500" : "text-slate-900"
+                        }`}
+                      >
+                        {q.text}
+                      </span>
+                    </label>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+
+          {/* 5. Document checklist */}
+          <div className="border-t border-slate-200 pt-4 space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-xl font-bold text-slate-900">
                 {t.check.checklistHeading}
-              </h2>
+              </h3>
               {hasUnverifiedChecklist && (
                 <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold uppercase bg-amber-100 text-amber-950 border border-amber-400">
                   {t.check.unverifiedBadge}
                 </span>
               )}
             </div>
-            <p className="text-sm text-slate-600">
-              {cp.checklistConfirmNote}
-            </p>
+            <p className="text-sm text-slate-600">{cp.checklistConfirmNote}</p>
             <ul className="space-y-2">
               {result.checklist.map((item) => {
                 const checked = Boolean(checkedDocs[item.id]);
@@ -696,17 +875,25 @@ export default function CheckTool() {
             </ul>
           </div>
 
-          {/* Actions: Copy summary & Show my numbers */}
-          <div className="border-t border-slate-200 pt-4 flex flex-wrap gap-3">
+          {/* Share & Copy summary */}
+          <div className="border-t border-slate-200 pt-4 grid grid-cols-2 gap-3">
             <button
               type="button"
               onClick={handleCopySummary}
-              className="min-h-[48px] px-5 py-2.5 rounded-xl border-2 border-[#14532d] bg-white text-[#14532d] font-bold text-base hover:bg-green-50 transition-colors cursor-pointer"
+              className="min-h-[48px] px-4 py-2.5 rounded-xl border-2 border-[#14532d] bg-white text-[#14532d] font-bold text-base hover:bg-green-50 transition-colors cursor-pointer"
             >
               {copied ? t.check.copied : t.check.copySummary}
             </button>
+            <button
+              type="button"
+              onClick={handleShareSummary}
+              className="min-h-[48px] px-4 py-2.5 rounded-xl bg-[#14532d] text-white font-bold text-base hover:bg-green-800 transition-colors cursor-pointer"
+            >
+              {t.check.share}
+            </button>
           </div>
 
+          {/* 6. Show my numbers */}
           <details className="border border-slate-200 rounded-xl p-4 bg-slate-50">
             <summary className="min-h-[40px] flex items-center font-bold text-base text-slate-900 cursor-pointer">
               {t.check.showMyNumbers}
@@ -740,7 +927,7 @@ export default function CheckTool() {
             </div>
           </details>
 
-          {/* Visible disclaimer on every result */}
+          {/* 7. Softer disclaimer on every result */}
           <p className="text-sm text-slate-700 bg-amber-50 border border-amber-300 rounded-xl p-4">
             {t.check.disclaimer}
           </p>

@@ -189,7 +189,7 @@ export const QA_SECTIONS: QaSection[] = [
         id: "C5",
         question: "What is your disclaimer and why?",
         shortAnswer:
-          "Every result shows: 'Estimate only — not official government advice. The PACS centre's own moisture meter and rules always decide.' We include it for honesty and farmer safety, not to hide behind fine print.",
+          "Every result shows the softer disclaimer: 'PACS-Ready helps you plan. It is not an official tool. The PACS centre's own meter and office make the final decision on moisture, rates and documents. Please confirm with your local PACS office before you travel.'",
         deeperAnswer:
           "In addition to the result card banner in CheckTool.tsx, buildSteps in lib/decide.ts always appends \"The PACS centre's own meter decides. This is an estimate.\" as the final step, and the footer, /check header, and /about page repeat the same boundary.",
         ifPushedQ: "Could the disclaimer scare farmers away from using it?",
@@ -549,9 +549,9 @@ export const QA_SECTIONS: QaSection[] = [
         id: "H3",
         question: "How many tests do you have, what do they cover, and do they pass?",
         shortAnswer:
-          "We have 11 Vitest unit tests in tests/decide.test.ts, and all 11 pass. They cover wet + rain + no loan, dry + registered, loan due too soon, unregistered registration prefix, missing MSP hiding money gaps, offline/unavailable weather fallback, input validation, and /api/explain validation + rate limiting.",
+          "We have 14 Vitest unit tests in tests/decide.test.ts, and all 14 pass. They cover wet + rain + no loan, dry + registered, loan due too soon, registration-first output + registration:<status> flags, PACS question ordering, missing MSP hiding money gaps, offline/unavailable weather fallback, summary text completeness, no unverified deadlines, and /api/explain validation + rate limiting.",
         deeperAnswer:
-          "Running `npm test` (Vitest 3.2.7) executes 1 test file with 11 tests in ~1.5s, all passing after the latest commit.",
+          "Running `npm test` (Vitest 3.2.7) executes 1 test file with 14 tests in ~2s, all passing after the latest commit.",
         ifPushedQ: "Do you have UI/end-to-end tests?",
         ifPushedA:
           "No automated Playwright/Cypress E2E suite yet—UI was verified via Next.js production builds and Lighthouse headless Chrome runs.",
@@ -727,7 +727,7 @@ export const QA_SECTIONS: QaSection[] = [
         id: "M1",
         question: "What is your backup plan if the live demo fails, and what are your 4 demo inputs?",
         shortAnswer:
-          "Run the production build locally (`npm run build && npm run start`) on localhost:3000 so Wi-Fi is not needed, and keep pre-captured screenshots ready. Use 4 quick tap scenarios: (1) Wet + Patna + Not sure, (2) Dry + Patna + Yes, (3) Slightly damp + Loan due in 2 days, (4) Toggle Offline in DevTools.",
+          "Run the production build locally (`npm run build && npm run start`) on localhost:3000 so Wi-Fi is not needed, and keep pre-captured screenshots ready. Use 3-4 quick tap scenarios: (1) Unregistered (Wet + Patna + Not sure -> shows Step 1 registration lead above main action, max 4 steps, registration questions first), (2) Damp grain with loan due (Slightly damp + Loan due in 2 days -> SELL_TO_TRADER wins, payment questions first), (3) Dry and registered (GO_TO_PACS_NOW), (4) Toggle Offline in DevTools.",
         deeperAnswer:
           "60-second recovery script if live site fails: 'Let me switch to my local production build—because PACS-Ready is an offline-first PWA, the entire decision engine runs right here in the browser with zero network.' Then run Case 1 -> Case 3 -> toggle Offline.",
         ifPushedQ: "What if Gemini API key is not set during the demo?",

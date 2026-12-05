@@ -6,7 +6,7 @@
 
 It gives one clear action: **`DRY_THEN_PACS`**, **`GO_TO_PACS_NOW`**, or **`SELL_TO_TRADER`**.
 
-> **Important Disclaimer:** PACS-Ready is a **decision-support estimate only**. It is **not** an official government tool, **not** a price predictor, and **not** a guarantee of PACS acceptance or MSP payment. The PACS centre's own moisture meter and local rules always decide.
+> **Important Disclaimer:** PACS-Ready helps you plan. It is not an official tool. The PACS centre's own meter and office make the final decision on moisture, rates and documents. Please confirm with your local PACS office before you travel.
 
 ---
 
@@ -53,9 +53,11 @@ PACS-Ready bridges this gap with a lightweight, deterministic rule engine, local
 
 ---
 
-## Limits & Honesty Safeguards
+## Limits & Unverified Items
 - **Unverified config values:** `config/rules.json` keeps MSP per quintal, max moisture %, and the document checklist marked `"verified": false` (with `null` values for MSP and moisture limit) until verified by the maintainer.
+- **Generic PACS questions (`config/pacs-questions.json`):** Marked `"verified": false` ("Generic question, not official PACS guidance"). Each result selects 3–5 questions ordered by registration, moisture, or loan payment urgency, with tick boxes and no fabricated answers.
 - **No hidden assumptions:** Any money gap calculation depending on a `null` MSP is hidden in the UI, and unverified items show an `unverified` badge.
+- **Helper mode & sharing:** Optional `"I am helping a farmer"` mode lets a helper enter a farmer nickname and reset between farmers; nothing is saved or logged on any server. `"Copy summary"` and `"Share"` (Web Share API with copy fallback) format the full plan locally.
 - **Approximate coordinates:** `config/districts.json` uses approximate district centroids (`approximate: true`) for Open-Meteo forecasts; village-level rain can differ.
 
 ---

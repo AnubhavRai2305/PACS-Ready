@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import rulesJson from "@/config/rules.json";
 import districtsJson from "@/config/districts.json";
+import pacsQuestionsJson from "@/config/pacs-questions.json";
 import {
   decideHarvestAction,
   formatDecisionSummaryText,
+  selectPacsQuestions,
   validateFarmerInput,
 } from "@/lib/decide";
 import {
@@ -16,12 +18,14 @@ import { findFirstGoodDryingDay } from "@/lib/weather";
 import type {
   District,
   FarmerInput,
+  PacsQuestion,
   RulesConfig,
   WeatherSummary,
 } from "@/lib/types";
 
 const defaultRules = rulesJson as RulesConfig;
 const districts = districtsJson as District[];
+const pacsQuestions = pacsQuestionsJson as PacsQuestion[];
 
 function makeBaseInput(overrides: Partial<FarmerInput> = {}): FarmerInput {
   return {
@@ -195,15 +199,92 @@ describe("decideHarvestAction", () => {
     expect(result.daysNeeded).toBe(4); // 0 + 2 + 2
   });
 
-  it("formats plain-text summary cleanly", () => {
+  it("formats plain-text summary cleanly with all required sections", () => {
     const result = decideHarvestAction(
-      makeBaseInput({ wetness: "dry" }),
+      makeBaseInput({ wetness: "dry", pacsRegistered: "not_sure" }),
       defaultRules,
       makeWeather()
     );
-    const text = formatDecisionSummaryText(result, "Patna");
+    const text = formatDecisionSummaryText(result, "Patna", {
+      dateStr: "2026-12-05",
+    });
     expect(text).toContain("PACS-Ready Summary (Patna)");
+    expect(text).toContain("Date: 2026-12-05");
+    expect(text).toContain("Crop: paddy");
+    expect(text).toContain("Grain feel: dry");
+    expect(text).toContain("Registration status: not_sure");
     expect(text).toContain("Go to PACS now");
+    expect(text).toContain("Questions to ask your PACS:");
+    expect(text).toContain("Checklist:");
+    expect(text).toContain(
+      "PACS-Ready helps you plan. It is not an official tool. The PACS centre makes the final decision."
+    );
+    for (const line of result.reasonLines) {
+      expect(text).toContain(line);
+    }
+    for (const q of result.questionsToAsk) {
+      expect(text).toContain(q.text);
+    }
+  });
+
+  it("9. orders PACS questions by registration, moisture, and loan payment urgency", () => {
+    expect(pacsQuestions.length).toBeGreaterThanOrEqual(5);
+    expect(pacsQuestions.every((q) => q.verified === false)).toBe(true);
+
+    const regFirst = selectPacsQuestions(
+      makeBaseInput({ pacsRegistered: "no", wetness: "dry" }),
+      "GO_TO_PACS_NOW",
+      pacsQuestions
+    );
+    expect(regFirst.length).toBeGreaterThanOrEqual(3);
+    expect(regFirst.length).toBeLessThanOrEqual(5);
+    expect(regFirst[0].category).toBe("registration");
+
+    const moistureFirst = selectPacsQuestions(
+      makeBaseInput({ pacsRegistered: "yes", wetness: "wet" }),
+      "DRY_THEN_PACS",
+      pacsQuestions
+    );
+    expect(moistureFirst[0].category).toBe("moisture");
+
+    const paymentFirst = selectPacsQuestions(
+      makeBaseInput({ pacsRegistered: "yes", wetness: "dry", loanDueInDays: 1 }),
+      "SELL_TO_TRADER",
+      pacsQuestions
+    );
+    expect(paymentFirst[0].category).toBe("payment");
+  });
+
+  it("10. keeps loan override winning even when registration is no or not_sure, and adds registration flag", () => {
+    const result = decideHarvestAction(
+      makeBaseInput({
+        wetness: "wet",
+        pacsRegistered: "no",
+        loanDueInDays: 2,
+      }),
+      defaultRules,
+      makeWeather({ firstGoodDayIndex: 1 })
+    );
+    expect(result.action).toBe("SELL_TO_TRADER");
+    expect(result.flags).toContain("registration:no");
+    expect(result.flags).toContain("REGISTRATION_UNCONFIRMED");
+    expect(result.steps.length).toBeLessThanOrEqual(4);
+  });
+
+  it("11. never emits unverified deadlines or official claims in outputs", () => {
+    const cases = [
+      makeBaseInput({ wetness: "dry", pacsRegistered: "no" }),
+      makeBaseInput({ wetness: "wet", pacsRegistered: "not_sure" }),
+      makeBaseInput({ wetness: "wet", pacsRegistered: "yes", loanDueInDays: 1 }),
+    ];
+    for (const input of cases) {
+      const result = decideHarvestAction(input, defaultRules, makeWeather());
+      expect(result.steps.length).toBeLessThanOrEqual(4);
+      const summary = formatDecisionSummaryText(result, "Arwal").toLowerCase();
+      expect(summary).not.toContain("last date");
+      expect(summary).not.toContain("portal");
+      expect(summary).not.toContain("guaranteed");
+    }
   });
 });
 

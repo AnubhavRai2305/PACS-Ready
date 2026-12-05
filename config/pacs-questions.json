@@ -1,0 +1,44 @@
+[
+  {
+    "id": "reg-active",
+    "category": "registration",
+    "text": "Is my registration active for this season?",
+    "verified": false,
+    "source_note": "Generic question, not official PACS guidance."
+  },
+  {
+    "id": "sample-test",
+    "category": "moisture",
+    "text": "Will you test a small sample of my grain before I bring all of it?",
+    "verified": false,
+    "source_note": "Generic question, not official PACS guidance."
+  },
+  {
+    "id": "moisture-limit",
+    "category": "moisture",
+    "text": "What moisture level do you accept for this crop?",
+    "verified": false,
+    "source_note": "Generic question, not official PACS guidance."
+  },
+  {
+    "id": "procurement-rate",
+    "category": "general",
+    "text": "What is the procurement rate this season?",
+    "verified": false,
+    "source_note": "Generic question, not official PACS guidance."
+  },
+  {
+    "id": "which-documents",
+    "category": "general",
+    "text": "Which documents should I bring?",
+    "verified": false,
+    "source_note": "Generic question, not official PACS guidance."
+  },
+  {
+    "id": "payment-timing",
+    "category": "payment",
+    "text": "When will the payment reach my bank account?",
+    "verified": false,
+    "source_note": "Generic question, not official PACS guidance."
+  }
+]

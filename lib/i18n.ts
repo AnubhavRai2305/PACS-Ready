@@ -75,13 +75,24 @@ export interface TranslationStrings {
     };
     stepsHeading: string;
     checklistHeading: string;
+    questionsHeading: string;
+    questionsNote: string;
+    regStepTitle: string;
+    regStepWhy: string;
+    regStepAsk: string;
     unverifiedBadge: string;
     copySummary: string;
     copied: string;
+    share: string;
     showMyNumbers: string;
     disclaimer: string;
     weatherLastUpdated: string;
     aiNotePrefix: string;
+    helperToggle: string;
+    helperNameLabel: string;
+    helperNamePlaceholder: string;
+    helperPrivacyNote: string;
+    checkAnotherFarmer: string;
   };
 }
 
@@ -148,16 +159,28 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationStrings> = {
         DRY_THEN_PACS: "DRY FIRST, THEN PACS",
         SELL_TO_TRADER: "CONSIDER SELLING TO TRADER",
       },
-      stepsHeading: "Next steps",
+      stepsHeading: "Your next steps",
       checklistHeading: "Documents to check",
+      questionsHeading: "Questions to ask your PACS",
+      questionsNote: "Generic questions, not official rules. Tick each one as you ask.",
+      regStepTitle: "Step 1: Check your PACS registration.",
+      regStepWhy: "PACS can buy only from registered farmers.",
+      regStepAsk: "Ask your PACS office how and until when you can register this season.",
       unverifiedBadge: "unverified",
       copySummary: "Copy summary",
-      copied: "Copied!",
+      copied: "Copied",
+      share: "Share",
       showMyNumbers: "Show my numbers",
       disclaimer:
-        "Estimate only — not official government advice. The PACS centre's own moisture meter and rules always decide.",
+        "PACS-Ready helps you plan. It is not an official tool. The PACS centre's own meter and office make the final decision on moisture, rates and documents. Please confirm with your local PACS office before you travel.",
       weatherLastUpdated: "Weather last updated",
       aiNotePrefix: "Summary note:",
+      helperToggle: "I am helping a farmer",
+      helperNameLabel: "Farmer name or nickname (optional)",
+      helperNamePlaceholder: "e.g. Ramesh ji",
+      helperPrivacyNote:
+        "Nothing is saved: no names, no results, and no server logging. Everything stays in your browser only.",
+      checkAnotherFarmer: "Check another farmer",
     },
   },
   hi: {
@@ -222,16 +245,28 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationStrings> = {
         DRY_THEN_PACS: "पहले सुखाएं, फिर पैक्स जाएं",
         SELL_TO_TRADER: "व्यापारी को बेचने पर विचार करें",
       },
-      stepsHeading: "अगले कदम",
+      stepsHeading: "आपके अगले कदम",
       checklistHeading: "जांचने के लिए कागजात",
+      questionsHeading: "पैक्स से पूछने वाले सवाल",
+      questionsNote: "सामान्य सवाल, सरकारी नियम नहीं। पूछने के बाद टिक करें।",
+      regStepTitle: "कदम 1: अपना पैक्स पंजीकरण जांचें।",
+      regStepWhy: "पैक्स केवल पंजीकृत किसानों से ही खरीद सकता है।",
+      regStepAsk: "अपने पैक्स कार्यालय से पूछें कि इस सीजन में पंजीकरण कैसे और कब तक हो सकता है।",
       unverifiedBadge: "असत्यापित",
       copySummary: "सारांश कॉपी करें",
-      copied: "कॉपी हो गया!",
+      copied: "कॉपी हो गया",
+      share: "शेयर करें",
       showMyNumbers: "मेरे नंबर दिखाएं",
       disclaimer:
-        "यह केवल अनुमान है — सरकारी सलाह नहीं। पैक्स केंद्र का अपना नमी मीटर और नियम ही अंतिम निर्णय लेते हैं।",
+        "PACS-Ready योजना बनाने में मदद करता है। यह आधिकारिक टूल नहीं है। नमी, दरों और कागजात पर अंतिम निर्णय पैक्स केंद्र का अपना मीटर और कार्यालय ही लेता है। यात्रा से पहले कृपया अपने स्थानीय पैक्स कार्यालय से पुष्टि करें।",
       weatherLastUpdated: "मौसम अंतिम अपडेट",
       aiNotePrefix: "सारांश नोट:",
+      helperToggle: "मैं किसी किसान की मदद कर रहा हूँ",
+      helperNameLabel: "किसान का नाम या उपनाम (वैकल्पिक)",
+      helperNamePlaceholder: "जैसे रमेश जी",
+      helperPrivacyNote:
+        "कुछ भी सेव नहीं होता: न नाम, न नतीजे, न सर्वर लॉग। सब कुछ केवल आपके ब्राउज़र में रहता है।",
+      checkAnotherFarmer: "दूसरे किसान की जांच करें",
     },
   },
   bho: {
@@ -296,16 +331,28 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationStrings> = {
         DRY_THEN_PACS: "पहिले सुखाईं, तब पैक्स जाईं",
         SELL_TO_TRADER: "व्यापारी के बेचे पर सोचीं",
       },
-      stepsHeading: "आगे का करीं",
+      stepsHeading: "आगे के कदम",
       checklistHeading: "कागजात जांचीं",
+      questionsHeading: "पैक्स से पूछे वाला सवाल",
+      questionsNote: "सामान्य सवाल ह, सरकारी नियम ना। पूछला पर टिक करीं।",
+      regStepTitle: "कदम 1: आपन पैक्स रजिस्ट्रेशन जांचीं।",
+      regStepWhy: "पैक्स खाली रजिस्टर किसानन से ही खरीदेला।",
+      regStepAsk: "आपन पैक्स ऑफिस से पूछीं कि एह सीजन में रजिस्ट्रेशन कइसे आ कब तक हो सकेला।",
       unverifiedBadge: "असत्यापित",
       copySummary: "सारांश कॉपी करीं",
-      copied: "कॉपी हो गइल!",
+      copied: "कॉपी हो गइल",
+      share: "शेयर करीं",
       showMyNumbers: "हमर हिसाब देखाईं",
       disclaimer:
-        "ई खाली अनुमान ह — सरकारी सलाह ना। पैक्स केंद्र के आपन नमी मीटर आ नियम ही तय करी।",
+        "PACS-Ready योजना बनावे में मदद करेला। ई आधिकारिक टूल नइखे। नमी, दाम आ कागजात पर आखिरी फैसला पैक्स केंद्र के मीटर आ ऑफिस ही करेला। जाए से पहिले स्थानीय पैक्स ऑफिस से पता जरूर करीं।",
       weatherLastUpdated: "मौसम आखिरी अपडेट",
       aiNotePrefix: "सारांश नोट:",
+      helperToggle: "हम कवनो किसान के मदद करत बानी",
+      helperNameLabel: "किसान के नाम (मन होखे त)",
+      helperNamePlaceholder: "जइसे रमेश जी",
+      helperPrivacyNote:
+        "कुछुओ सेव ना होला: ना नाम, ना नतीजा, ना सर्वर लॉग। सब खाली रउआ ब्राउज़र में रहेला।",
+      checkAnotherFarmer: "दोसर किसान के जांचीं",
     },
   },
   mai: {
@@ -372,14 +419,26 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationStrings> = {
       },
       stepsHeading: "आगूक कदम",
       checklistHeading: "कागजात जाँचू",
+      questionsHeading: "पैक्स सँ पूछबाक प्रश्न",
+      questionsNote: "सामान्य प्रश्न अछि, सरकारी नियम नहि। पूछलाक बाद टिक करू।",
+      regStepTitle: "कदम 1: अपन पैक्स पंजीकरण जाँचू।",
+      regStepWhy: "पैक्स मात्र पंजीकृत किसान सँ कीनैत अछि।",
+      regStepAsk: "अपन पैक्स कार्यालय सँ पूछू जे एहि सीजन मे पंजीकरण कोना आ कहिया धरि भ सकैत अछि।",
       unverifiedBadge: "असत्यापित",
       copySummary: "सारांश कॉपी करू",
-      copied: "कॉपी भए गेल!",
+      copied: "कॉपी भए गेल",
+      share: "शेयर करू",
       showMyNumbers: "हमर संख्या देखाऊ",
       disclaimer:
-        "ई मात्र अनुमान अछि — सरकारी सलाह नहि। पैक्स केंद्रक अपन नमी मीटर आ नियम अंतिम निर्णय करैत अछि।",
+        "PACS-Ready योजना बनाबए मे मदद करैत अछि। ई आधिकारिक टूल नहि अछि। नमी, दर आ कागजात पर अंतिम निर्णय पैक्स केंद्रक मीटर आ कार्यालय करैत अछि। जएबा सँ पहिने स्थानीय पैक्स कार्यालय सँ पुष्टि करू।",
       weatherLastUpdated: "मौसम अंतिम अपडेट",
       aiNotePrefix: "सारांश नोट:",
+      helperToggle: "हम कोनो किसानक मदद कए रहल छी",
+      helperNameLabel: "किसानक नाम वा उपनाम (वैकल्पिक)",
+      helperNamePlaceholder: "जेना रमेश जी",
+      helperPrivacyNote:
+        "किछुओ सहेजल नहि जाइत अछि: न नाम, न परिणाम, न सर्वर लॉग। सभ किछु मात्र अहाँक ब्राउज़र मे रहैत अछि।",
+      checkAnotherFarmer: "दोसर किसानक जाँच करू",
     },
   },
   mag: {
@@ -444,16 +503,28 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationStrings> = {
         DRY_THEN_PACS: "पहिले सुखाऊ, फेर पैक्स जाऊ",
         SELL_TO_TRADER: "व्यापारी के बेचे पर सोचू",
       },
-      stepsHeading: "आगे का करीं",
+      stepsHeading: "आगू के कदम",
       checklistHeading: "कागजात जाँचू",
+      questionsHeading: "पैक्स से पूछे वाला सवाल",
+      questionsNote: "सामान्य सवाल हई, सरकारी नियम नइ। पूछला पर टिक करू।",
+      regStepTitle: "कदम 1: अपन पैक्स रजिस्ट्रेशन जाँचू।",
+      regStepWhy: "पैक्स खाली रजिस्टर किसानन से ही खरीदअ हई।",
+      regStepAsk: "अपन पैक्स ऑफिस से पूछू कि एह सीजन में रजिस्ट्रेशन कइसे आ कब तक हो सकअ हई।",
       unverifiedBadge: "असत्यापित",
       copySummary: "सारांश कॉपी करू",
-      copied: "कॉपी हो गेलई!",
+      copied: "कॉपी हो गेलई",
+      share: "शेयर करू",
       showMyNumbers: "हमर हिसाब देखाऊ",
       disclaimer:
-        "ई खाली अनुमान हई — सरकारी सलाह नइ। पैक्स केंद्र के अपन नमी मीटर आ नियम ही तय करतई।",
+        "PACS-Ready योजना बनावे में मदद करअ हई। ई आधिकारिक टूल नइ हई। नमी, दाम आ कागजात पर आखिरी फैसला पैक्स केंद्र के मीटर आ ऑफिस ही करअ हई। जाए से पहिले स्थानीय पैक्स ऑफिस से पता जरूर करू।",
       weatherLastUpdated: "मौसम आखिरी अपडेट",
       aiNotePrefix: "सारांश नोट:",
+      helperToggle: "हम कउनो किसान के मदद कर रहल हई",
+      helperNameLabel: "किसान के नाम (मर्जी होए त)",
+      helperNamePlaceholder: "जइसे रमेश जी",
+      helperPrivacyNote:
+        "कुछुओ सेव नइ होअ हई: ना नाम, ना नतीजा, ना सर्वर लॉग। सब खाली अपने के ब्राउज़र में रहअ हई।",
+      checkAnotherFarmer: "दोसर किसान के जाँचू",
     },
   },
 };

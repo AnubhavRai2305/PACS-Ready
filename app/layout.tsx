@@ -74,17 +74,31 @@ export default function RootLayout({
 
           <OfflineBanner />
 
-          <header className="bg-white border-b-2 border-slate-200">
+          <header className="bg-white border-b border-slate-200 shadow-xs">
             <div className="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
               <Link
                 href="/"
-                className="inline-flex items-center gap-2 min-h-[48px] px-2 text-xl font-bold text-[#14532d] hover:underline"
+                className="inline-flex items-center gap-2.5 min-h-[48px] px-1 text-xl font-extrabold tracking-tight text-[#14532d] hover:opacity-90"
               >
                 <span
                   aria-hidden="true"
-                  className="inline-block w-4 h-4 rounded-full bg-[#14532d] ring-4 ring-amber-400"
-                />
-                PACS-Ready
+                  className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#14532d] text-amber-300 shadow-xs"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    className="w-5 h-5"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M12 21V9m0 0c0-3.5-3-6-6-6 0 3.5 2.5 6 6 6Zm0 0c0-3.5 3-6 6-6 0 3.5-2.5 6-6 6Zm0 5c0-3-2.5-5-5-5 0 3 2 5 5 5Zm0 0c0-3 2.5-5 5-5 0 3-2 5-5 5Z"
+                    />
+                  </svg>
+                </span>
+                <span>PACS-Ready</span>
               </Link>
 
               <div className="flex flex-wrap items-center gap-2">
