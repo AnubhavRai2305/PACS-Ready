@@ -294,7 +294,7 @@ export const QA_SECTIONS: QaSection[] = [
         deeperAnswer:
           "app/api/explain/route.ts calls Google's generativelanguage.googleapis.com/v1beta/models/{model}:generateContent with temperature 0.2, maxOutputTokens 220, and EXPLAIN_SYSTEM_PROMPT: 'Explain this decision in 3 short lines for a farmer with basic reading skills. Do not change the action, add numbers, or give advice beyond the data provided.'",
         ifPushedQ: "Which model is in .env.example?",
-        ifPushedA: "gemini-2.5-flash is listed as the example value for GEMINI_MODEL in .env.example.",
+        ifPushedA: "gemini-3.5-flash-lite is listed as the example value for GEMINI_MODEL in .env.example.",
         whereInRepo: [
           "app/api/explain/route.ts",
           "lib/explain.ts",

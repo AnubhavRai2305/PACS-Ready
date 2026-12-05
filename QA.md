@@ -135,7 +135,7 @@
 
 - **30-second answer:** AI is used only in POST /api/explain to rewrite the already-decided result into 3 short, easy-to-read lines in the user's selected language. The model name and API key come from server-only env vars GEMINI_MODEL and GEMINI_API_KEY.
 - **Deeper answer:** app/api/explain/route.ts calls Google's generativelanguage.googleapis.com/v1beta/models/{model}:generateContent with temperature 0.2, maxOutputTokens 220, and EXPLAIN_SYSTEM_PROMPT: 'Explain this decision in 3 short lines for a farmer with basic reading skills. Do not change the action, add numbers, or give advice beyond the data provided.'
-- **If pushed:** *Which model is in .env.example?* — gemini-2.5-flash is listed as the example value for GEMINI_MODEL in .env.example.
+- **If pushed:** *Which model is in .env.example?* — gemini-3.5-flash-lite is listed as the example value for GEMINI_MODEL in .env.example.
 - **Where in the repo:** app/api/explain/route.ts, lib/explain.ts, .env.example
 
 ### E2: Can the AI change the decision or invent numbers?

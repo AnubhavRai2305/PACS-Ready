@@ -76,7 +76,7 @@ cp .env.example .env.local
 | Variable | Required | Description |
 | --- | --- | --- |
 | `GEMINI_API_KEY` | Optional | Server-only Google Gemini API key for `POST /api/explain`. If omitted, the app falls back to rule-based explanations. |
-| `GEMINI_MODEL` | Optional | Gemini model name (e.g. `gemini-2.5-flash`). |
+| `GEMINI_MODEL` | Optional | Gemini model name (e.g. `gemini-3.5-flash-lite`). |
 | `NEXT_PUBLIC_SITE_URL` | Optional | Public base URL for canonical links, `sitemap.xml`, and OG tags (defaults to `https://pacs-ready.vercel.app`). |
 
 ### 3. Run locally & test
