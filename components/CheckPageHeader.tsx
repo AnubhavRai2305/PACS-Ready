@@ -9,12 +9,12 @@ export default function CheckPageHeader() {
 
   return (
     <header className="space-y-3">
-      <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900">
+      <h1 className="text-3xl sm:text-4xl font-extrabold text-[#1F2937]">
         {c.title}
       </h1>
-      <p className="text-lg text-slate-700">{c.intro}</p>
-      <p className="text-base text-slate-700 bg-amber-50 border border-amber-300 rounded-xl px-4 py-3">
-        <strong>{c.estimateLabel}</strong> {c.estimateText}
+      <p className="text-lg text-[#64748B]">{c.intro}</p>
+      <p className="text-base text-[#1F2937] bg-[#E8F5E9] border border-[#2E7D32]/30 rounded-xl px-4 py-3">
+        <strong className="text-[#1B4332]">{c.estimateLabel}</strong> {c.estimateText}
       </p>
     </header>
   );

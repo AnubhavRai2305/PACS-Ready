@@ -26,65 +26,30 @@ import type {
 const rules = rulesJson as RulesConfig;
 const districts = districtsJson as District[];
 
-const WETNESS_OPTIONS: Array<{
-  value: Wetness;
-  title: string;
-  description: string;
-}> = [
-  {
-    value: "dry",
-    title: "Dry",
-    description: "Feels dry and hard. Cracks cleanly when bitten.",
-  },
-  {
-    value: "slightly_damp",
-    title: "Slightly damp",
-    description: "Feels cool or slightly soft. Needs a little sun.",
-  },
-  {
-    value: "wet",
-    title: "Wet",
-    description: "Feels wet, sticky, or freshly rained on.",
-  },
-];
+const WETNESS_KEYS: readonly Wetness[] = ["dry", "slightly_damp", "wet"];
 
-const SUN_DRYING_PRESETS: Array<{ label: string; value: number }> = [
-  { label: "Not yet", value: 0 },
-  { label: "1-2 days", value: 1 },
-  { label: "3+ days", value: 3 },
-];
+const SUN_DRYING_VALUES: readonly number[] = [0, 1, 3];
 
-const REGISTRATION_OPTIONS: Array<{
-  value: PacsRegistration;
-  label: string;
-}> = [
-  { value: "yes", label: "Yes" },
-  { value: "no", label: "No" },
-  { value: "not_sure", label: "Not sure" },
-];
+const REGISTRATION_KEYS: readonly PacsRegistration[] = ["yes", "no", "not_sure"];
 
 function getActionDisplay(action: ActionType): {
-  title: string;
   badgeClass: string;
   borderClass: string;
 } {
   switch (action) {
     case "GO_TO_PACS_NOW":
       return {
-        title: "GO TO PACS NOW",
-        badgeClass: "bg-[#14532d] text-white",
-        borderClass: "border-[#14532d]",
+        badgeClass: "bg-[#2E7D32] text-white",
+        borderClass: "border-[#2E7D32]",
       };
     case "DRY_THEN_PACS":
       return {
-        title: "DRY FIRST, THEN PACS",
         badgeClass: "bg-amber-700 text-white",
         borderClass: "border-amber-600",
       };
     case "SELL_TO_TRADER":
       return {
-        title: "CONSIDER SELLING TO TRADER",
-        badgeClass: "bg-slate-800 text-white",
+        badgeClass: "bg-[#1F2937] text-white",
         borderClass: "border-slate-700",
       };
   }
@@ -340,16 +305,16 @@ export default function CheckTool() {
   return (
     <div className="space-y-8">
       {/* Optional Helper Mode */}
-      <div className="bg-white border-2 border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3">
+      <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => setHelperMode((prev) => !prev)}
             aria-pressed={helperMode}
-            className={`min-h-[48px] px-4 py-2 rounded-xl border-2 font-semibold text-base transition-colors cursor-pointer ${
+            className={`min-h-[44px] px-4 py-2 rounded-xl border-2 font-semibold text-base transition-colors cursor-pointer ${
               helperMode
-                ? "bg-[#14532d] text-white border-[#14532d]"
-                : "bg-slate-50 text-slate-900 border-slate-300 hover:bg-slate-100"
+                ? "bg-[#2E7D32] text-white border-[#2E7D32]"
+                : "bg-[#F8FAF5] text-[#1F2937] border-slate-300 hover:bg-[#E8F5E9]"
             }`}
           >
             {t.check.helperToggle}
@@ -359,7 +324,7 @@ export default function CheckTool() {
             <button
               type="button"
               onClick={handleResetForAnotherFarmer}
-              className="min-h-[48px] px-4 py-2 rounded-xl border-2 border-[#14532d] bg-white text-[#14532d] font-bold text-base hover:bg-green-50 cursor-pointer"
+              className="min-h-[44px] px-4 py-2 rounded-xl border-2 border-[#2E7D32] bg-white text-[#1B4332] font-bold text-base hover:bg-[#E8F5E9] cursor-pointer"
             >
               {t.check.checkAnotherFarmer}
             </button>
@@ -370,7 +335,7 @@ export default function CheckTool() {
           <div className="space-y-2 pt-1">
             <label
               htmlFor="helper-farmer-name"
-              className="block text-base font-semibold text-slate-900"
+              className="block text-base font-semibold text-[#1F2937]"
             >
               {t.check.helperNameLabel}
             </label>
@@ -380,9 +345,9 @@ export default function CheckTool() {
               value={farmerName}
               onChange={(e) => setFarmerName(e.target.value)}
               placeholder={t.check.helperNamePlaceholder}
-              className="w-full min-h-[48px] px-4 py-2 rounded-xl border-2 border-slate-300 bg-white text-slate-900 text-base"
+              className="w-full min-h-[48px] px-4 py-2 rounded-xl border-2 border-slate-300 bg-white text-[#1F2937] text-base"
             />
-            <p className="text-sm text-slate-600">{t.check.helperPrivacyNote}</p>
+            <p className="text-sm text-[#64748B]">{t.check.helperPrivacyNote}</p>
           </div>
         )}
       </div>
@@ -390,14 +355,14 @@ export default function CheckTool() {
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="bg-white border-2 border-slate-200 rounded-2xl p-5 sm:p-7 space-y-6 shadow-sm"
+        className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-7 space-y-6 shadow-sm"
       >
         {/* 1. Crop */}
         <fieldset className="space-y-3">
-          <legend className="text-lg font-bold text-slate-900">
+          <legend className="text-lg font-bold text-[#1F2937]">
             {t.check.q1Crop}
           </legend>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {(["paddy", "wheat"] as const).map((item) => {
               const active = crop === item;
               return (
@@ -406,10 +371,10 @@ export default function CheckTool() {
                   type="button"
                   onClick={() => setCrop(item)}
                   aria-pressed={active}
-                  className={`min-h-[52px] px-4 py-3 rounded-xl border-2 font-bold text-base capitalize transition-colors cursor-pointer ${
+                  className={`min-h-[52px] px-4 py-3 rounded-xl border-2 font-bold text-base transition-colors cursor-pointer ${
                     active
-                      ? "bg-[#14532d] text-white border-[#14532d]"
-                      : "bg-white text-slate-900 border-slate-300 hover:bg-slate-50"
+                      ? "bg-[#2E7D32] text-white border-[#2E7D32] shadow-xs"
+                      : "bg-white text-[#1F2937] border-slate-300 hover:bg-[#E8F5E9]"
                   }`}
                 >
                   {item === "paddy" ? t.check.paddy : t.check.wheat}
@@ -423,7 +388,7 @@ export default function CheckTool() {
         <div className="space-y-2">
           <label
             htmlFor="district-select"
-            className="block text-lg font-bold text-slate-900"
+            className="block text-lg font-bold text-[#1F2937]"
           >
             {t.check.q2District}
           </label>
@@ -432,7 +397,7 @@ export default function CheckTool() {
             value={districtId}
             onChange={(e) => setDistrictId(e.target.value)}
             required
-            className="w-full min-h-[48px] px-4 py-2.5 rounded-xl border-2 border-slate-300 bg-white text-slate-900 text-base font-medium"
+            className="w-full min-h-[48px] px-4 py-2.5 rounded-xl border-2 border-slate-300 bg-white text-[#1F2937] text-base font-medium"
           >
             <option value="">{t.check.selectDistrict}</option>
             {districts.map((d) => (
@@ -445,40 +410,40 @@ export default function CheckTool() {
 
         {/* 3. Grain wetness */}
         <fieldset className="space-y-3">
-          <legend className="text-lg font-bold text-slate-900">
+          <legend className="text-lg font-bold text-[#1F2937]">
             {t.check.q3Wetness}
           </legend>
           <div className="grid gap-3 sm:grid-cols-3">
-            {WETNESS_OPTIONS.map((opt) => {
-              const active = wetness === opt.value;
+            {WETNESS_KEYS.map((value) => {
+              const active = wetness === value;
               const title =
-                opt.value === "dry"
+                value === "dry"
                   ? t.check.wetness.dryTitle
-                  : opt.value === "slightly_damp"
+                  : value === "slightly_damp"
                   ? t.check.wetness.slightlyDampTitle
                   : t.check.wetness.wetTitle;
               const desc =
-                opt.value === "dry"
+                value === "dry"
                   ? t.check.wetness.dryDesc
-                  : opt.value === "slightly_damp"
+                  : value === "slightly_damp"
                   ? t.check.wetness.slightlyDampDesc
                   : t.check.wetness.wetDesc;
               return (
                 <button
-                  key={opt.value}
+                  key={value}
                   type="button"
-                  onClick={() => setWetness(opt.value)}
+                  onClick={() => setWetness(value)}
                   aria-pressed={active}
                   className={`min-h-[72px] p-4 rounded-xl border-2 text-left transition-colors cursor-pointer space-y-1 ${
                     active
-                      ? "bg-green-50 border-[#14532d] ring-2 ring-[#14532d]"
-                      : "bg-white border-slate-300 hover:bg-slate-50"
+                      ? "bg-[#E8F5E9] border-[#2E7D32] ring-2 ring-[#2E7D32]"
+                      : "bg-white border-slate-300 hover:bg-[#F8FAF5]"
                   }`}
                 >
-                  <span className="block text-base font-bold text-slate-900">
+                  <span className="block text-base font-bold text-[#1F2937]">
                     {title}
                   </span>
-                  <span className="block text-sm text-slate-700">
+                  <span className="block text-sm text-[#64748B]">
                     {desc}
                   </span>
                 </button>
@@ -489,28 +454,28 @@ export default function CheckTool() {
 
         {/* 4. Sun drying progress */}
         <fieldset className="space-y-3">
-          <legend className="text-lg font-bold text-slate-900">
+          <legend className="text-lg font-bold text-[#1F2937]">
             {t.check.q4SunDrying}
           </legend>
-          <div className="grid grid-cols-3 gap-3">
-            {SUN_DRYING_PRESETS.map((preset) => {
-              const active = daysSinceHarvest === preset.value;
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {SUN_DRYING_VALUES.map((val) => {
+              const active = daysSinceHarvest === val;
               const label =
-                preset.value === 0
+                val === 0
                   ? t.check.sunNotYet
-                  : preset.value === 1
+                  : val === 1
                   ? t.check.sun1to2
                   : t.check.sun3plus;
               return (
                 <button
-                  key={preset.label}
+                  key={val}
                   type="button"
-                  onClick={() => setDaysSinceHarvest(preset.value)}
+                  onClick={() => setDaysSinceHarvest(val)}
                   aria-pressed={active}
                   className={`min-h-[48px] px-3 py-2 rounded-xl border-2 font-semibold text-base transition-colors cursor-pointer ${
                     active
-                      ? "bg-[#14532d] text-white border-[#14532d]"
-                      : "bg-white text-slate-900 border-slate-300 hover:bg-slate-50"
+                      ? "bg-[#2E7D32] text-white border-[#2E7D32]"
+                      : "bg-white text-[#1F2937] border-slate-300 hover:bg-[#E8F5E9]"
                   }`}
                 >
                   {label}
@@ -524,7 +489,7 @@ export default function CheckTool() {
         <div className="space-y-2">
           <label
             htmlFor="moisture-percent"
-            className="block text-lg font-bold text-slate-900"
+            className="block text-lg font-bold text-[#1F2937]"
           >
             {t.check.q5Moisture}
           </label>
@@ -538,34 +503,34 @@ export default function CheckTool() {
             placeholder={t.check.moisturePlaceholder}
             value={moisturePercent}
             onChange={(e) => setMoisturePercent(e.target.value)}
-            className="w-full min-h-[48px] px-4 py-2 rounded-xl border-2 border-slate-300 bg-white text-slate-900 text-base"
+            className="w-full min-h-[48px] px-4 py-2 rounded-xl border-2 border-slate-300 bg-white text-[#1F2937] text-base"
           />
         </div>
 
         {/* 6. PACS registration */}
         <fieldset className="space-y-3">
-          <legend className="text-lg font-bold text-slate-900">
+          <legend className="text-lg font-bold text-[#1F2937]">
             {t.check.q6Registered}
           </legend>
-          <div className="grid grid-cols-3 gap-3">
-            {REGISTRATION_OPTIONS.map((opt) => {
-              const active = pacsRegistered === opt.value;
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {REGISTRATION_KEYS.map((val) => {
+              const active = pacsRegistered === val;
               const label =
-                opt.value === "yes"
+                val === "yes"
                   ? t.check.yes
-                  : opt.value === "no"
+                  : val === "no"
                   ? t.check.no
                   : t.check.notSure;
               return (
                 <button
-                  key={opt.value}
+                  key={val}
                   type="button"
-                  onClick={() => setPacsRegistered(opt.value)}
+                  onClick={() => setPacsRegistered(val)}
                   aria-pressed={active}
                   className={`min-h-[48px] px-3 py-2 rounded-xl border-2 font-semibold text-base transition-colors cursor-pointer ${
                     active
-                      ? "bg-[#14532d] text-white border-[#14532d]"
-                      : "bg-white text-slate-900 border-slate-300 hover:bg-slate-50"
+                      ? "bg-[#2E7D32] text-white border-[#2E7D32]"
+                      : "bg-white text-[#1F2937] border-slate-300 hover:bg-[#E8F5E9]"
                   }`}
                 >
                   {label}
@@ -680,7 +645,7 @@ export default function CheckTool() {
         <button
           type="submit"
           disabled={isChecking}
-          className="w-full min-h-[56px] px-6 py-3 rounded-xl bg-[#14532d] text-white font-bold text-lg hover:bg-green-800 disabled:opacity-60 transition-colors cursor-pointer shadow-sm"
+          className="w-full min-h-[56px] px-6 py-3 rounded-xl bg-[#2E7D32] text-white font-bold text-lg hover:bg-[#1B4332] disabled:opacity-60 transition-colors cursor-pointer shadow-sm"
         >
           {isChecking ? t.check.checking : t.check.submit}
         </button>
@@ -876,18 +841,18 @@ export default function CheckTool() {
           </div>
 
           {/* Share & Copy summary */}
-          <div className="border-t border-slate-200 pt-4 grid grid-cols-2 gap-3">
+          <div className="border-t border-slate-200 pt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button
               type="button"
               onClick={handleCopySummary}
-              className="min-h-[48px] px-4 py-2.5 rounded-xl border-2 border-[#14532d] bg-white text-[#14532d] font-bold text-base hover:bg-green-50 transition-colors cursor-pointer"
+              className="min-h-[48px] px-4 py-2.5 rounded-xl border-2 border-[#2E7D32] bg-white text-[#1B4332] font-bold text-base hover:bg-[#E8F5E9] transition-colors cursor-pointer"
             >
               {copied ? t.check.copied : t.check.copySummary}
             </button>
             <button
               type="button"
               onClick={handleShareSummary}
-              className="min-h-[48px] px-4 py-2.5 rounded-xl bg-[#14532d] text-white font-bold text-base hover:bg-green-800 transition-colors cursor-pointer"
+              className="min-h-[48px] px-4 py-2.5 rounded-xl bg-[#2E7D32] text-white font-bold text-base hover:bg-[#1B4332] transition-colors cursor-pointer"
             >
               {t.check.share}
             </button>

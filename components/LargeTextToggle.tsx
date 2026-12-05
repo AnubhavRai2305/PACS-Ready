@@ -44,7 +44,7 @@ export default function LargeTextToggle() {
       type="button"
       onClick={toggle}
       aria-pressed={largeText}
-      className="min-h-[48px] px-4 py-2 rounded-lg border-2 border-green-900 bg-white text-green-950 font-semibold text-base hover:bg-green-50 transition-colors cursor-pointer"
+      className="min-h-[44px] px-4 py-2 rounded-lg border-2 border-[#2E7D32] bg-white text-[#1B4332] font-semibold text-base hover:bg-[#E8F5E9] transition-colors cursor-pointer"
     >
       {largeText ? t.largeTextOn : t.largeText}
     </button>

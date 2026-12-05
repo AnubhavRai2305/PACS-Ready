@@ -10,10 +10,10 @@ export default function LanguageSelector() {
   const { lang, setLang, t } = useLanguage();
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-2 max-w-full">
       <label
         htmlFor="bihar-language-select"
-        className="text-sm font-semibold text-slate-800 whitespace-nowrap"
+        className="text-sm font-semibold text-[#1F2937] whitespace-nowrap"
       >
         {t.languageLabel}:
       </label>
@@ -25,7 +25,7 @@ export default function LanguageSelector() {
             setLang(e.target.value);
           }
         }}
-        className="min-h-[48px] px-3 py-2 rounded-lg border-2 border-green-900 bg-white text-green-950 font-semibold text-base cursor-pointer"
+        className="min-h-[44px] max-w-full px-3 py-2 rounded-lg border-2 border-[#2E7D32] bg-white text-[#1B4332] font-semibold text-base cursor-pointer"
       >
         {LANGUAGES.map((item) => (
           <option key={item.code} value={item.code}>

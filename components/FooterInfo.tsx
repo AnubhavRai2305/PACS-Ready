@@ -9,10 +9,10 @@ export default function FooterInfo() {
 
   return (
     <>
-      <p className="text-base text-slate-200">
+      <p className="text-base text-[#E8F5E9]">
         <strong>{f.estimateOnly}</strong> {f.estimateText}
       </p>
-      <p className="text-sm text-slate-300">{f.privacyText}</p>
+      <p className="text-sm text-[#E8F5E9]/80">{f.privacyText}</p>
     </>
   );
 }

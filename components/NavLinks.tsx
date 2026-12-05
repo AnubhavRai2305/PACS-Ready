@@ -27,7 +27,7 @@ export default function NavLinks({
           <Link
             key={link.href}
             href={link.href}
-            className="inline-flex items-center min-h-[48px] underline hover:text-amber-300"
+            className="inline-flex items-center min-h-[44px] underline decoration-[#E8F5E9]/60 hover:text-[#E8F5E9]"
           >
             {link.label}
           </Link>
@@ -37,7 +37,7 @@ export default function NavLinks({
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-2 sm:px-4 py-1 flex flex-wrap items-center gap-1.5">
+    <div className="max-w-4xl mx-auto px-2 sm:px-4 py-1.5 flex flex-wrap items-center gap-1.5">
       {navLinks.map((link) => {
         const isActive = pathname === link.href;
         return (
@@ -45,10 +45,10 @@ export default function NavLinks({
             key={link.href}
             href={link.href}
             aria-current={isActive ? "page" : undefined}
-            className={`inline-flex items-center min-h-[48px] px-3.5 py-2 text-base font-semibold rounded-lg transition-colors ${
+            className={`inline-flex items-center min-h-[44px] px-3.5 py-2 text-base font-semibold rounded-lg transition-colors ${
               isActive
-                ? "bg-amber-300 text-slate-950 shadow-sm"
-                : "text-white hover:bg-green-800"
+                ? "bg-[#E8F5E9] text-[#1B4332] shadow-xs"
+                : "text-white hover:bg-[#2E7D32]"
             }`}
           >
             {link.label}

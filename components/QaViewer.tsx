@@ -44,7 +44,7 @@ export default function QaViewer() {
           <button
             type="button"
             onClick={() => setExpandAll((prev) => !prev)}
-            className="min-h-[48px] px-4 py-2 rounded-xl border-2 border-[#14532d] bg-white text-[#14532d] font-bold text-base hover:bg-green-50 cursor-pointer"
+            className="min-h-[48px] px-4 py-2 rounded-xl border-2 border-[#2E7D32] bg-white text-[#1B4332] font-bold text-base hover:bg-[#E8F5E9] cursor-pointer"
           >
             {expandAll ? "Collapse sections" : "Expand all sections"}
           </button>
@@ -63,7 +63,7 @@ export default function QaViewer() {
               open={expandAll || normalized.length > 0 || section.id === "A"}
               className="bg-white border-2 border-slate-200 rounded-xl p-4 sm:p-5"
             >
-              <summary className="min-h-[48px] flex items-center text-xl font-bold text-[#14532d] cursor-pointer">
+              <summary className="min-h-[48px] flex items-center text-xl font-bold text-[#1B4332] cursor-pointer">
                 {section.title} ({section.items.length})
               </summary>
 
@@ -77,8 +77,8 @@ export default function QaViewer() {
                       Q ({item.id}): {item.question}
                     </h2>
 
-                    <div className="bg-green-50 border border-green-200 rounded-lg p-3 space-y-1">
-                      <p className="text-sm font-bold uppercase tracking-wide text-[#14532d]">
+                    <div className="bg-[#E8F5E9] border border-[#2E7D32]/25 rounded-lg p-3 space-y-1">
+                      <p className="text-sm font-bold uppercase tracking-wide text-[#1B4332]">
                         30-second answer
                       </p>
                       <p className="text-base text-slate-900 leading-relaxed">
