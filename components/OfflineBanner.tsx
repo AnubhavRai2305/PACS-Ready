@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLanguage } from "@/components/LanguageProvider";
 
 /**
  * Displays a high-contrast banner when the browser is offline.
  */
 export default function OfflineBanner() {
   const [isOffline, setIsOffline] = useState(false);
+  const { t } = useLanguage();
 
   useEffect(() => {
     const updateStatus = () => {
@@ -31,7 +33,7 @@ export default function OfflineBanner() {
       aria-live="polite"
       className="bg-amber-900 text-white px-4 py-3 text-base font-medium text-center border-b border-amber-950"
     >
-      You are offline. You can still run checks using saved rules and last saved weather.
+      {t.offlineBanner}
     </div>
   );
 }

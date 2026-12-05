@@ -7,6 +7,7 @@ import {
   validateFarmerInput,
 } from "@/lib/decide";
 import { fetchDistrictWeather, getCachedWeather } from "@/lib/weather";
+import { useLanguage } from "@/components/LanguageProvider";
 import rulesJson from "@/config/rules.json";
 import districtsJson from "@/config/districts.json";
 import type {
@@ -106,6 +107,7 @@ function parseOptionalFloat(raw: string): number | null {
 }
 
 export default function CheckTool() {
+  const { lang, t } = useLanguage();
   const [crop, setCrop] = useState<Crop>("paddy");
   const [districtId, setDistrictId] = useState<string>("");
   const [wetness, setWetness] = useState<Wetness>("slightly_damp");
@@ -204,6 +206,7 @@ export default function CheckTool() {
         body: JSON.stringify({
           decision,
           districtName: district.name,
+          language: lang,
         }),
       });
 
@@ -261,7 +264,7 @@ export default function CheckTool() {
         {/* 1. Crop */}
         <fieldset className="space-y-3">
           <legend className="text-lg font-bold text-slate-900">
-            1. Which crop are you selling?
+            {t.check.q1Crop}
           </legend>
           <div className="grid grid-cols-2 gap-3">
             {(["paddy", "wheat"] as const).map((item) => {
@@ -278,7 +281,7 @@ export default function CheckTool() {
                       : "bg-white text-slate-900 border-slate-300 hover:bg-slate-50"
                   }`}
                 >
-                  {item === "paddy" ? "Paddy (Dhan)" : "Wheat (Gehu)"}
+                  {item === "paddy" ? t.check.paddy : t.check.wheat}
                 </button>
               );
             })}
@@ -291,7 +294,7 @@ export default function CheckTool() {
             htmlFor="district-select"
             className="block text-lg font-bold text-slate-900"
           >
-            2. Which district in Bihar?
+            {t.check.q2District}
           </label>
           <select
             id="district-select"
@@ -300,7 +303,7 @@ export default function CheckTool() {
             required
             className="w-full min-h-[48px] px-4 py-2.5 rounded-xl border-2 border-slate-300 bg-white text-slate-900 text-base font-medium"
           >
-            <option value="">-- Tap to choose your district --</option>
+            <option value="">{t.check.selectDistrict}</option>
             {districts.map((d) => (
               <option key={d.id} value={d.id}>
                 {d.name}
@@ -312,11 +315,23 @@ export default function CheckTool() {
         {/* 3. Grain wetness */}
         <fieldset className="space-y-3">
           <legend className="text-lg font-bold text-slate-900">
-            3. How does your grain feel right now?
+            {t.check.q3Wetness}
           </legend>
           <div className="grid gap-3 sm:grid-cols-3">
             {WETNESS_OPTIONS.map((opt) => {
               const active = wetness === opt.value;
+              const title =
+                opt.value === "dry"
+                  ? t.check.wetness.dryTitle
+                  : opt.value === "slightly_damp"
+                  ? t.check.wetness.slightlyDampTitle
+                  : t.check.wetness.wetTitle;
+              const desc =
+                opt.value === "dry"
+                  ? t.check.wetness.dryDesc
+                  : opt.value === "slightly_damp"
+                  ? t.check.wetness.slightlyDampDesc
+                  : t.check.wetness.wetDesc;
               return (
                 <button
                   key={opt.value}
@@ -330,10 +345,10 @@ export default function CheckTool() {
                   }`}
                 >
                   <span className="block text-base font-bold text-slate-900">
-                    {opt.title}
+                    {title}
                   </span>
                   <span className="block text-sm text-slate-700">
-                    {opt.description}
+                    {desc}
                   </span>
                 </button>
               );
@@ -344,11 +359,17 @@ export default function CheckTool() {
         {/* 4. Sun drying progress */}
         <fieldset className="space-y-3">
           <legend className="text-lg font-bold text-slate-900">
-            4. Has your grain been drying in the sun?
+            {t.check.q4SunDrying}
           </legend>
           <div className="grid grid-cols-3 gap-3">
             {SUN_DRYING_PRESETS.map((preset) => {
               const active = daysSinceHarvest === preset.value;
+              const label =
+                preset.value === 0
+                  ? t.check.sunNotYet
+                  : preset.value === 1
+                  ? t.check.sun1to2
+                  : t.check.sun3plus;
               return (
                 <button
                   key={preset.label}
@@ -361,7 +382,7 @@ export default function CheckTool() {
                       : "bg-white text-slate-900 border-slate-300 hover:bg-slate-50"
                   }`}
                 >
-                  {preset.label}
+                  {label}
                 </button>
               );
             })}
@@ -374,7 +395,7 @@ export default function CheckTool() {
             htmlFor="moisture-percent"
             className="block text-lg font-bold text-slate-900"
           >
-            5. Moisture meter reading % (optional)
+            {t.check.q5Moisture}
           </label>
           <input
             id="moisture-percent"
@@ -383,7 +404,7 @@ export default function CheckTool() {
             min={0}
             max={100}
             step="0.1"
-            placeholder="Leave blank if you do not have a meter"
+            placeholder={t.check.moisturePlaceholder}
             value={moisturePercent}
             onChange={(e) => setMoisturePercent(e.target.value)}
             className="w-full min-h-[48px] px-4 py-2 rounded-xl border-2 border-slate-300 bg-white text-slate-900 text-base"
@@ -393,11 +414,17 @@ export default function CheckTool() {
         {/* 6. PACS registration */}
         <fieldset className="space-y-3">
           <legend className="text-lg font-bold text-slate-900">
-            6. Are you registered with PACS?
+            {t.check.q6Registered}
           </legend>
           <div className="grid grid-cols-3 gap-3">
             {REGISTRATION_OPTIONS.map((opt) => {
               const active = pacsRegistered === opt.value;
+              const label =
+                opt.value === "yes"
+                  ? t.check.yes
+                  : opt.value === "no"
+                  ? t.check.no
+                  : t.check.notSure;
               return (
                 <button
                   key={opt.value}
@@ -410,7 +437,7 @@ export default function CheckTool() {
                       : "bg-white text-slate-900 border-slate-300 hover:bg-slate-50"
                   }`}
                 >
-                  {opt.label}
+                  {label}
                 </button>
               );
             })}
@@ -425,9 +452,7 @@ export default function CheckTool() {
             aria-expanded={showOptional}
             className="min-h-[48px] px-4 py-2 rounded-xl border-2 border-slate-300 bg-slate-50 text-slate-900 font-semibold text-base hover:bg-slate-100 transition-colors cursor-pointer"
           >
-            {showOptional
-              ? "Hide optional loan & trader price"
-              : "+ Optional: Add loan due date & local trader price"}
+            {showOptional ? `- ${t.check.optionalToggle}` : `+ ${t.check.optionalToggle}`}
           </button>
 
           {showOptional && (
@@ -437,7 +462,7 @@ export default function CheckTool() {
                   htmlFor="loan-due-days"
                   className="block text-base font-semibold text-slate-900"
                 >
-                  Loan due in how many days?
+                  {t.check.loanDueInDays}
                 </label>
                 <input
                   id="loan-due-days"
@@ -456,7 +481,7 @@ export default function CheckTool() {
                   htmlFor="loan-amount"
                   className="block text-base font-semibold text-slate-900"
                 >
-                  Loan amount due (₹)
+                  {t.check.loanAmount}
                 </label>
                 <input
                   id="loan-amount"
@@ -475,7 +500,7 @@ export default function CheckTool() {
                   htmlFor="trader-price"
                   className="block text-base font-semibold text-slate-900"
                 >
-                  Local trader price (₹ per quintal)
+                  {t.check.traderPrice}
                 </label>
                 <input
                   id="trader-price"
@@ -494,7 +519,7 @@ export default function CheckTool() {
                   htmlFor="quantity-quintals"
                   className="block text-base font-semibold text-slate-900"
                 >
-                  Grain quantity (quintals)
+                  {t.check.quantity}
                 </label>
                 <input
                   id="quantity-quintals"
@@ -526,7 +551,7 @@ export default function CheckTool() {
           disabled={isChecking}
           className="w-full min-h-[56px] px-6 py-3 rounded-xl bg-[#14532d] text-white font-bold text-lg hover:bg-green-800 disabled:opacity-60 transition-colors cursor-pointer shadow-sm"
         >
-          {isChecking ? "Checking..." : "Check My Grain"}
+          {isChecking ? t.check.checking : t.check.submit}
         </button>
       </form>
 
@@ -541,7 +566,7 @@ export default function CheckTool() {
             <span
               className={`inline-block px-4 py-2 rounded-xl font-extrabold text-base tracking-wide ${actionDisplay.badgeClass}`}
             >
-              {actionDisplay.title}
+              {t.check.actionTitles[result.action]}
             </span>
             <span className="text-sm font-medium text-slate-600">
               District: {selectedDistrictName}
@@ -580,7 +605,7 @@ export default function CheckTool() {
           {/* Step-by-step action list */}
           <div className="space-y-3">
             <h2 className="text-xl font-bold text-slate-900">
-              What to do next
+              {t.check.stepsHeading}
             </h2>
             <ol className="list-decimal pl-6 space-y-2 text-base text-slate-800">
               {result.steps.map((step, i) => (
@@ -627,11 +652,11 @@ export default function CheckTool() {
           <div className="border-t border-slate-200 pt-4 space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-xl font-bold text-slate-900">
-                Document checklist
+                {t.check.checklistHeading}
               </h2>
               {hasUnverifiedChecklist && (
                 <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold uppercase bg-amber-100 text-amber-950 border border-amber-400">
-                  unverified
+                  {t.check.unverifiedBadge}
                 </span>
               )}
             </div>
@@ -659,7 +684,7 @@ export default function CheckTool() {
                       </span>
                       {!item.verified && (
                         <span className="ml-auto inline-block px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-950 border border-amber-300">
-                          unverified
+                          {t.check.unverifiedBadge}
                         </span>
                       )}
                     </label>
@@ -676,13 +701,13 @@ export default function CheckTool() {
               onClick={handleCopySummary}
               className="min-h-[48px] px-5 py-2.5 rounded-xl border-2 border-[#14532d] bg-white text-[#14532d] font-bold text-base hover:bg-green-50 transition-colors cursor-pointer"
             >
-              {copied ? "Copied!" : "Copy summary"}
+              {copied ? t.check.copied : t.check.copySummary}
             </button>
           </div>
 
           <details className="border border-slate-200 rounded-xl p-4 bg-slate-50">
             <summary className="min-h-[40px] flex items-center font-bold text-base text-slate-900 cursor-pointer">
-              Show my numbers
+              {t.check.showMyNumbers}
             </summary>
             <div className="mt-3 space-y-2 text-sm text-slate-800">
               <p>
@@ -715,7 +740,7 @@ export default function CheckTool() {
 
           {/* Visible disclaimer on every result */}
           <p className="text-sm text-slate-700 bg-amber-50 border border-amber-300 rounded-xl p-4">
-            <strong>Disclaimer:</strong> Estimate only. This is not official PACS, MSP, or government advice. Always confirm moisture limits, rates, and required documents with your local PACS office.
+            {t.check.disclaimer}
           </p>
         </section>
       )}

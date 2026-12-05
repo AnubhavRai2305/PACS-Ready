@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLanguage } from "@/components/LanguageProvider";
 
 const STORAGE_KEY = "pacs-ready-large-text";
 
@@ -9,6 +10,7 @@ const STORAGE_KEY = "pacs-ready-large-text";
  */
 export default function LargeTextToggle() {
   const [largeText, setLargeText] = useState(false);
+  const { t } = useLanguage();
 
   useEffect(() => {
     try {
@@ -44,7 +46,7 @@ export default function LargeTextToggle() {
       aria-pressed={largeText}
       className="min-h-[48px] px-4 py-2 rounded-lg border-2 border-green-900 bg-white text-green-950 font-semibold text-base hover:bg-green-50 transition-colors cursor-pointer"
     >
-      {largeText ? "Text: Large (On)" : "Large Text"}
+      {largeText ? t.largeTextOn : t.largeText}
     </button>
   );
 }

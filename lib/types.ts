@@ -119,6 +119,7 @@ export interface DecisionResult {
 export interface ExplainRequest {
   decision: DecisionResult;
   districtName: string;
+  language?: "en" | "hi" | "bho" | "mai" | "mag";
 }
 
 export interface ExplainResponse {

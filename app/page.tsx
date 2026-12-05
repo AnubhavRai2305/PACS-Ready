@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import HomeHero from "@/components/HomeHero";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://pacs-ready.vercel.app";
 
@@ -46,38 +47,7 @@ export default function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppJsonLd) }}
       />
 
-      <section className="bg-white border-2 border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm space-y-5">
-        <p className="inline-block bg-amber-100 text-amber-950 font-semibold px-3 py-1 rounded-full text-sm border border-amber-300">
-          For paddy &amp; wheat farmers in Bihar
-        </p>
-
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 leading-tight">
-          Know if your grain is ready for PACS before you travel
-        </h1>
-
-        <p className="text-lg text-slate-700 leading-relaxed">
-          PACS-Ready is a free, simple tool for small paddy and wheat farmers in Bihar. In less than a minute, it helps you decide whether to <strong>dry your grain first</strong>, <strong>go to PACS now</strong>, or <strong>consider a local trader</strong> if you have an urgent loan due.
-        </p>
-
-        <div className="flex flex-wrap gap-4 pt-2">
-          <Link
-            href="/check"
-            className="inline-flex items-center justify-center min-h-[52px] px-7 py-3 rounded-xl bg-[#14532d] text-white font-bold text-lg hover:bg-green-800 transition-colors shadow-sm"
-          >
-            Check My Grain Now
-          </Link>
-          <Link
-            href="/how-it-works"
-            className="inline-flex items-center justify-center min-h-[52px] px-6 py-3 rounded-xl border-2 border-slate-300 bg-white text-slate-900 font-semibold text-lg hover:bg-slate-50 transition-colors"
-          >
-            How It Works
-          </Link>
-        </div>
-
-        <p className="text-sm text-slate-600">
-          No sign-up needed. Works with taps, not typing. Works offline after first visit.
-        </p>
-      </section>
+      <HomeHero />
 
       <section aria-labelledby="who-for-heading" className="space-y-4">
         <h2 id="who-for-heading" className="text-2xl font-bold text-slate-900">

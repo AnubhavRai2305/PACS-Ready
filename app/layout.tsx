@@ -3,6 +3,9 @@ import { Inter } from "next/font/google";
 import Link from "next/link";
 import OfflineBanner from "@/components/OfflineBanner";
 import LargeTextToggle from "@/components/LargeTextToggle";
+import { LanguageProvider } from "@/components/LanguageProvider";
+import LanguageSelector from "@/components/LanguageSelector";
+import NavLinks from "@/components/NavLinks";
 import SwRegister from "@/components/SwRegister";
 import "./globals.css";
 
@@ -52,14 +55,6 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-const navLinks = [
-  { href: "/", label: "Home" },
-  { href: "/check", label: "Check Grain" },
-  { href: "/how-it-works", label: "How It Works" },
-  { href: "/faq", label: "FAQ" },
-  { href: "/about", label: "About" },
-];
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -68,68 +63,50 @@ export default function RootLayout({
   return (
     <html lang="en" className={inter.className}>
       <body className="flex flex-col min-h-screen bg-[#faf8f5] text-slate-900 antialiased">
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-green-900 focus:text-white focus:px-4 focus:py-3 focus:rounded-lg focus:font-semibold"
-        >
-          Skip to main content
-        </a>
-
-        <OfflineBanner />
-
-        <header className="bg-white border-b-2 border-slate-200">
-          <div className="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-2 min-h-[48px] px-2 text-xl font-bold text-[#14532d] hover:underline"
-            >
-              <span
-                aria-hidden="true"
-                className="inline-block w-4 h-4 rounded-full bg-[#14532d] ring-4 ring-amber-400"
-              />
-              PACS-Ready
-            </Link>
-
-            <div className="flex items-center gap-2">
-              <LargeTextToggle />
-            </div>
-          </div>
-
-          <nav
-            aria-label="Main navigation"
-            className="bg-[#14532d] text-white"
+        <LanguageProvider>
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-green-900 focus:text-white focus:px-4 focus:py-3 focus:rounded-lg focus:font-semibold"
           >
-            <div className="max-w-4xl mx-auto px-2 sm:px-4 flex flex-wrap items-center gap-1">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="inline-flex items-center min-h-[48px] px-3 py-2 text-base font-medium text-white hover:bg-green-800 rounded-md transition-colors"
-                >
-                  {link.label}
-                </Link>
-              ))}
+            Skip to main content
+          </a>
+
+          <OfflineBanner />
+
+          <header className="bg-white border-b-2 border-slate-200">
+            <div className="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+              <Link
+                href="/"
+                className="inline-flex items-center gap-2 min-h-[48px] px-2 text-xl font-bold text-[#14532d] hover:underline"
+              >
+                <span
+                  aria-hidden="true"
+                  className="inline-block w-4 h-4 rounded-full bg-[#14532d] ring-4 ring-amber-400"
+                />
+                PACS-Ready
+              </Link>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <LanguageSelector />
+                <LargeTextToggle />
+              </div>
             </div>
-          </nav>
-        </header>
 
-        <main id="main-content" className="flex-1 w-full max-w-4xl mx-auto px-4 py-6 sm:py-8">
-          {children}
-        </main>
+            <nav
+              aria-label="Main navigation"
+              className="bg-[#14532d] text-white"
+            >
+              <NavLinks />
+            </nav>
+          </header>
 
-        <footer className="bg-slate-900 text-slate-100 mt-12 border-t-4 border-[#14532d]">
+          <main id="main-content" className="flex-1 w-full max-w-4xl mx-auto px-4 py-6 sm:py-8">
+            {children}
+          </main>
+
+          <footer className="bg-slate-900 text-slate-100 mt-12 border-t-4 border-[#14532d]">
           <div className="max-w-4xl mx-auto px-4 py-8 space-y-4">
-            <div className="flex flex-wrap gap-4 text-base">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="inline-flex items-center min-h-[48px] underline hover:text-amber-300"
-                >
-                  {link.label}
-                </Link>
-              ))}
-            </div>
+            <NavLinks variant="footer" />
             <p className="text-base text-slate-200">
               <strong>Estimate only:</strong> PACS-Ready is a planning helper, not official PACS, MSP, or government advice. Always confirm moisture limits, rates, and required papers with your local PACS office.
             </p>
@@ -139,7 +116,8 @@ export default function RootLayout({
           </div>
         </footer>
 
-        <SwRegister />
+          <SwRegister />
+        </LanguageProvider>
       </body>
     </html>
   );

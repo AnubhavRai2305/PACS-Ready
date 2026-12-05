@@ -1,4 +1,5 @@
 import type { ActionType, DecisionResult, ExplainRequest } from "./types";
+import { isValidLanguageCode } from "./i18n";
 
 export const EXPLAIN_SYSTEM_PROMPT =
   "Explain this decision in 3 short lines for a farmer with basic reading skills. Do not change the action, add numbers, or give advice beyond the data provided.";
@@ -99,11 +100,14 @@ export function validateExplainRequest(
     return { ok: false, error: "decision.inputsUsed must be an object." };
   }
 
+  const language = isValidLanguageCode(raw.language) ? raw.language : "en";
+
   return {
     ok: true,
     data: {
       districtName: raw.districtName.trim(),
       decision: decision as unknown as DecisionResult,
+      language,
     },
   };
 }

@@ -5,6 +5,7 @@ import {
   parseExplainLines,
   validateExplainRequest,
 } from "@/lib/explain";
+import { getLanguageInstructionName } from "@/lib/i18n";
 import type { ExplainResponse } from "@/lib/types";
 
 export async function POST(request: Request) {
@@ -15,7 +16,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: validation.error }, { status: 400 });
   }
 
-  const { decision, districtName } = validation.data;
+  const { decision, districtName, language = "en" } = validation.data;
 
   const forwardedFor = request.headers.get("x-forwarded-for");
   const clientIp =
@@ -79,7 +80,9 @@ export async function POST(request: Request) {
             role: "user",
             parts: [
               {
-                text: `Rewrite this decision into 3 short, plain-English lines without inventing any new numbers or facts:\n${JSON.stringify(
+                text: `Rewrite this decision into 3 short lines in ${getLanguageInstructionName(
+                  language
+                )} without inventing any new numbers or facts:\n${JSON.stringify(
                   promptPayload
                 )}`,
               },
