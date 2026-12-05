@@ -14,7 +14,8 @@ import {
   parseExplainLines,
   validateExplainRequest,
 } from "@/lib/explain";
-import { findFirstGoodDryingDay } from "@/lib/weather";
+import { findFirstGoodDryingDay, getCachedWeather } from "@/lib/weather";
+import { getLanguageInstructionName, isValidLanguageCode } from "@/lib/i18n";
 import type {
   District,
   FarmerInput,
@@ -372,5 +373,38 @@ describe("explain helpers", () => {
     const parsed = parseExplainLines("1. First line.\n2. Second line.\n3. Third line.");
     expect(parsed).toEqual(["First line.", "Second line.", "Third line."]);
     expect(parseExplainLines("Only one line")).toBeNull();
+  });
+
+  it("12. overrides dry feel when verified moisture limit is exceeded, and handles all-rainy forecasts", () => {
+    const verifiedMoistureRules: RulesConfig = {
+      ...defaultRules,
+      maxMoisturePercent: {
+        ...defaultRules.maxMoisturePercent,
+        paddy: { value: 17, verified: true, source_note: "Test moisture limit" },
+      },
+    };
+    const overMoisture = decideHarvestAction(
+      makeBaseInput({ wetness: "dry", moisturePercent: 19.5 }),
+      verifiedMoistureRules,
+      makeWeather({ firstGoodDayIndex: 0 })
+    );
+    expect(overMoisture.action).toBe("DRY_THEN_PACS");
+    expect(overMoisture.dryingDaysUsed).toBe(2);
+
+    const allRainyDays = [
+      { date: "2026-12-05", rainProbabilityPercent: 90, rainMm: 10 },
+      { date: "2026-12-06", rainProbabilityPercent: 80, rainMm: 5 },
+    ];
+    expect(findFirstGoodDryingDay(allRainyDays, 25, 1.0)).toBeNull();
+    expect(getCachedWeather("patna", defaultRules)).toBeNull();
+  });
+
+  it("13. validates Bihar language codes and instruction names", () => {
+    expect(isValidLanguageCode("hi")).toBe(true);
+    expect(isValidLanguageCode("bho")).toBe(true);
+    expect(isValidLanguageCode("mai")).toBe(true);
+    expect(isValidLanguageCode("mag")).toBe(true);
+    expect(isValidLanguageCode("fr")).toBe(false);
+    expect(getLanguageInstructionName("bho")).toContain("Bhojpuri");
   });
 });

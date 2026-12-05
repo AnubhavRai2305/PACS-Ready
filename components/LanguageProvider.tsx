@@ -2,8 +2,10 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
+  useMemo,
   useState,
   type ReactNode,
 } from "react";
@@ -43,7 +45,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  function setLang(code: LanguageCode) {
+  const setLang = useCallback((code: LanguageCode) => {
     setLangState(code);
     document.documentElement.lang = code;
     try {
@@ -51,16 +53,19 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     } catch {
       // Ignore storage errors.
     }
-  }
+  }, []);
+
+  const value = useMemo<LanguageContextValue>(
+    () => ({
+      lang,
+      setLang,
+      t: TRANSLATIONS[lang],
+    }),
+    [lang, setLang]
+  );
 
   return (
-    <LanguageContext.Provider
-      value={{
-        lang,
-        setLang,
-        t: TRANSLATIONS[lang],
-      }}
-    >
+    <LanguageContext.Provider value={value}>
       {children}
     </LanguageContext.Provider>
   );

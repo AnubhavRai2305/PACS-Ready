@@ -44,7 +44,9 @@ export default function HomePage() {
     <div className="space-y-8">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppJsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(webAppJsonLd).replace(/</g, "\\u003c"),
+        }}
       />
 
       <HomeHero />

@@ -125,6 +125,17 @@ export function checkRateLimit(
   const now = Date.now();
   const windowStart = now - windowMs;
 
+  if (rateLimitStore.size > 500) {
+    for (const [entryKey, timestamps] of rateLimitStore.entries()) {
+      const active = timestamps.filter((ts) => ts > windowStart);
+      if (active.length === 0) {
+        rateLimitStore.delete(entryKey);
+      } else {
+        rateLimitStore.set(entryKey, active);
+      }
+    }
+  }
+
   const existing = rateLimitStore.get(key) ?? [];
   const recent = existing.filter((timestamp) => timestamp > windowStart);
 

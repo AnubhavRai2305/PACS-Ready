@@ -72,6 +72,95 @@ function parseOptionalFloat(raw: string): number | null {
   return Number.isFinite(num) ? num : null;
 }
 
+interface OptionalNumberFieldProps {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder: string;
+  inputMode?: "numeric" | "decimal";
+  step?: string;
+}
+
+function OptionalNumberField({
+  id,
+  label,
+  value,
+  onChange,
+  placeholder,
+  inputMode = "numeric",
+  step,
+}: OptionalNumberFieldProps) {
+  return (
+    <div className="space-y-1">
+      <label htmlFor={id} className="block text-base font-semibold text-[#1F2937]">
+        {label}
+      </label>
+      <input
+        id={id}
+        type="number"
+        inputMode={inputMode}
+        min={0}
+        step={step}
+        placeholder={placeholder}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="w-full min-h-[48px] px-4 py-2 rounded-xl border-2 border-slate-300 bg-white text-[#1F2937] text-base"
+      />
+    </div>
+  );
+}
+
+interface CheckableRowItem {
+  id: string;
+  label: string;
+  showUnverifiedBadge?: boolean;
+}
+
+function CheckableItemList({
+  items,
+  checkedMap,
+  onToggle,
+  unverifiedLabel,
+}: {
+  items: CheckableRowItem[];
+  checkedMap: Record<string, boolean>;
+  onToggle: (id: string) => void;
+  unverifiedLabel: string;
+}) {
+  return (
+    <ul className="space-y-2">
+      {items.map((item) => {
+        const checked = Boolean(checkedMap[item.id]);
+        return (
+          <li key={item.id}>
+            <label className="flex items-center gap-3 min-h-[48px] px-3 py-2 rounded-xl border border-slate-200 bg-[#F8FAF5] cursor-pointer hover:bg-[#E8F5E9]/50">
+              <input
+                type="checkbox"
+                checked={checked}
+                onChange={() => onToggle(item.id)}
+                className="w-5 h-5 accent-[#2E7D32] shrink-0"
+              />
+              <span
+                className={`text-base ${
+                  checked ? "line-through text-[#64748B]" : "text-[#1F2937]"
+                }`}
+              >
+                {item.label}
+              </span>
+              {item.showUnverifiedBadge && (
+                <span className="ml-auto inline-block px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-950 border border-amber-300">
+                  {unverifiedLabel}
+                </span>
+              )}
+            </label>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 export default function CheckTool() {
   const { lang, t } = useLanguage();
   const cp = PAGE_TRANSLATIONS[lang].checkPage;
@@ -552,83 +641,37 @@ export default function CheckTool() {
           </button>
 
           {showOptional && (
-            <div className="mt-4 grid gap-4 sm:grid-cols-2 bg-slate-50 p-4 rounded-xl border border-slate-200">
-              <div className="space-y-1">
-                <label
-                  htmlFor="loan-due-days"
-                  className="block text-base font-semibold text-slate-900"
-                >
-                  {t.check.loanDueInDays}
-                </label>
-                <input
-                  id="loan-due-days"
-                  type="number"
-                  inputMode="numeric"
-                  min={0}
-                  placeholder="e.g. 3"
-                  value={loanDueInDays}
-                  onChange={(e) => setLoanDueInDays(e.target.value)}
-                  className="w-full min-h-[48px] px-4 py-2 rounded-xl border-2 border-slate-300 bg-white text-slate-900 text-base"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <label
-                  htmlFor="loan-amount"
-                  className="block text-base font-semibold text-slate-900"
-                >
-                  {t.check.loanAmount}
-                </label>
-                <input
-                  id="loan-amount"
-                  type="number"
-                  inputMode="numeric"
-                  min={0}
-                  placeholder="e.g. 15000"
-                  value={loanAmount}
-                  onChange={(e) => setLoanAmount(e.target.value)}
-                  className="w-full min-h-[48px] px-4 py-2 rounded-xl border-2 border-slate-300 bg-white text-slate-900 text-base"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <label
-                  htmlFor="trader-price"
-                  className="block text-base font-semibold text-slate-900"
-                >
-                  {t.check.traderPrice}
-                </label>
-                <input
-                  id="trader-price"
-                  type="number"
-                  inputMode="numeric"
-                  min={0}
-                  placeholder="e.g. 1900"
-                  value={traderPricePerQuintal}
-                  onChange={(e) => setTraderPricePerQuintal(e.target.value)}
-                  className="w-full min-h-[48px] px-4 py-2 rounded-xl border-2 border-slate-300 bg-white text-slate-900 text-base"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <label
-                  htmlFor="quantity-quintals"
-                  className="block text-base font-semibold text-slate-900"
-                >
-                  {t.check.quantity}
-                </label>
-                <input
-                  id="quantity-quintals"
-                  type="number"
-                  inputMode="decimal"
-                  min={0}
-                  step="0.5"
-                  placeholder="e.g. 12"
-                  value={quantityQuintals}
-                  onChange={(e) => setQuantityQuintals(e.target.value)}
-                  className="w-full min-h-[48px] px-4 py-2 rounded-xl border-2 border-slate-300 bg-white text-slate-900 text-base"
-                />
-              </div>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2 bg-[#F8FAF5] p-4 rounded-xl border border-slate-200">
+              <OptionalNumberField
+                id="loan-due-days"
+                label={t.check.loanDueInDays}
+                value={loanDueInDays}
+                onChange={setLoanDueInDays}
+                placeholder="e.g. 3"
+              />
+              <OptionalNumberField
+                id="loan-amount"
+                label={t.check.loanAmount}
+                value={loanAmount}
+                onChange={setLoanAmount}
+                placeholder="e.g. 15000"
+              />
+              <OptionalNumberField
+                id="trader-price"
+                label={t.check.traderPrice}
+                value={traderPricePerQuintal}
+                onChange={setTraderPricePerQuintal}
+                placeholder="e.g. 1900"
+              />
+              <OptionalNumberField
+                id="quantity-quintals"
+                label={t.check.quantity}
+                value={quantityQuintals}
+                onChange={setQuantityQuintals}
+                placeholder="e.g. 12"
+                inputMode="decimal"
+                step="0.5"
+              />
             </div>
           )}
         </div>
@@ -769,37 +812,22 @@ export default function CheckTool() {
                 {t.check.unverifiedBadge}
               </span>
             </div>
-            <p className="text-sm text-slate-600">{t.check.questionsNote}</p>
-            <ul className="space-y-2">
-              {result.questionsToAsk.map((q) => {
-                const checked = Boolean(checkedQuestions[q.id]);
-                return (
-                  <li key={q.id}>
-                    <label className="flex items-center gap-3 min-h-[48px] px-3 py-2 rounded-xl border border-slate-200 bg-[#faf8f5] cursor-pointer hover:bg-slate-100">
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => toggleQuestionItem(q.id)}
-                        className="w-5 h-5 accent-[#14532d] shrink-0"
-                      />
-                      <span
-                        className={`text-base ${
-                          checked ? "line-through text-slate-500" : "text-slate-900"
-                        }`}
-                      >
-                        {q.text}
-                      </span>
-                    </label>
-                  </li>
-                );
-              })}
-            </ul>
+            <p className="text-sm text-[#64748B]">{t.check.questionsNote}</p>
+            <CheckableItemList
+              items={result.questionsToAsk.map((q) => ({
+                id: q.id,
+                label: q.text,
+              }))}
+              checkedMap={checkedQuestions}
+              onToggle={toggleQuestionItem}
+              unverifiedLabel={t.check.unverifiedBadge}
+            />
           </div>
 
           {/* 5. Document checklist */}
           <div className="border-t border-slate-200 pt-4 space-y-3">
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-xl font-bold text-slate-900">
+              <h3 className="text-xl font-bold text-[#1F2937]">
                 {t.check.checklistHeading}
               </h3>
               {hasUnverifiedChecklist && (
@@ -808,36 +836,17 @@ export default function CheckTool() {
                 </span>
               )}
             </div>
-            <p className="text-sm text-slate-600">{cp.checklistConfirmNote}</p>
-            <ul className="space-y-2">
-              {result.checklist.map((item) => {
-                const checked = Boolean(checkedDocs[item.id]);
-                return (
-                  <li key={item.id}>
-                    <label className="flex items-center gap-3 min-h-[48px] px-3 py-2 rounded-xl border border-slate-200 bg-[#faf8f5] cursor-pointer hover:bg-slate-100">
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => toggleChecklistItem(item.id)}
-                        className="w-5 h-5 accent-[#14532d] shrink-0"
-                      />
-                      <span
-                        className={`text-base ${
-                          checked ? "line-through text-slate-500" : "text-slate-900"
-                        }`}
-                      >
-                        {item.label}
-                      </span>
-                      {!item.verified && (
-                        <span className="ml-auto inline-block px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-950 border border-amber-300">
-                          {t.check.unverifiedBadge}
-                        </span>
-                      )}
-                    </label>
-                  </li>
-                );
-              })}
-            </ul>
+            <p className="text-sm text-[#64748B]">{cp.checklistConfirmNote}</p>
+            <CheckableItemList
+              items={result.checklist.map((item) => ({
+                id: item.id,
+                label: item.label,
+                showUnverifiedBadge: !item.verified,
+              }))}
+              checkedMap={checkedDocs}
+              onToggle={toggleChecklistItem}
+              unverifiedLabel={t.check.unverifiedBadge}
+            />
           </div>
 
           {/* Share & Copy summary */}

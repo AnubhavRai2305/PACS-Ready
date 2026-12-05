@@ -9,7 +9,21 @@ import { getLanguageInstructionName } from "@/lib/i18n";
 import type { ExplainResponse } from "@/lib/types";
 
 export async function POST(request: Request) {
-  const rawBody = await request.json().catch(() => null);
+  const rawText = await request.text().catch(() => null);
+  if (rawText === null || new TextEncoder().encode(rawText).length > 8192) {
+    return NextResponse.json(
+      { error: "Request payload is missing or exceeds maximum size." },
+      { status: 400 }
+    );
+  }
+
+  let rawBody: unknown = null;
+  try {
+    rawBody = JSON.parse(rawText);
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
+  }
+
   const validation = validateExplainRequest(rawBody);
 
   if (!validation.ok) {
