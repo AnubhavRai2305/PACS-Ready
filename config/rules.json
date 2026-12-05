@@ -1,0 +1,71 @@
+{
+  "mspPerQuintal": {
+    "paddy": {
+      "value": null,
+      "verified": false,
+      "source_note": "Unverified: check the official Bihar procurement notice for current MSP."
+    },
+    "wheat": {
+      "value": null,
+      "verified": false,
+      "source_note": "Unverified: check the official Bihar procurement notice for current MSP."
+    }
+  },
+  "maxMoisturePercent": {
+    "paddy": {
+      "value": null,
+      "verified": false,
+      "source_note": "Unverified: check the PACS centre moisture rule."
+    },
+    "wheat": {
+      "value": null,
+      "verified": false,
+      "source_note": "Unverified: check the PACS centre moisture rule."
+    }
+  },
+  "assumptions": {
+    "dryingDays": {
+      "dry": 0,
+      "slightly_damp": 2,
+      "wet": 4
+    },
+    "pacsBufferDays": 2,
+    "goodDryingDay": {
+      "maxRainProbabilityPercent": 25,
+      "maxRainMm": 1.0
+    },
+    "note": "Editable assumptions for drying time and PACS queue/transport buffer."
+  },
+  "checklist": [
+    {
+      "id": "aadhaar",
+      "label": "Aadhaar card",
+      "verified": false,
+      "source_note": "Unverified: confirm required documents with your local PACS."
+    },
+    {
+      "id": "bank-passbook",
+      "label": "Bank passbook",
+      "verified": false,
+      "source_note": "Unverified: confirm required documents with your local PACS."
+    },
+    {
+      "id": "land-receipt",
+      "label": "Land or rent receipt / LPC",
+      "verified": false,
+      "source_note": "Unverified: confirm required documents with your local PACS."
+    },
+    {
+      "id": "pacs-slip",
+      "label": "PACS registration slip",
+      "verified": false,
+      "source_note": "Unverified: confirm required documents with your local PACS."
+    },
+    {
+      "id": "mobile-otp",
+      "label": "Mobile phone for OTP",
+      "verified": false,
+      "source_note": "Unverified: confirm required documents with your local PACS."
+    }
+  ]
+}
