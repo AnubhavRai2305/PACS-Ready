@@ -46,9 +46,9 @@ const WETNESS_OPTIONS: Array<{
   },
 ];
 
-const HARVEST_DAY_PRESETS: Array<{ label: string; value: number }> = [
-  { label: "Today", value: 0 },
-  { label: "1–2 days", value: 1 },
+const SUN_DRYING_PRESETS: Array<{ label: string; value: number }> = [
+  { label: "Not yet", value: 0 },
+  { label: "1-2 days", value: 1 },
   { label: "3+ days", value: 3 },
 ];
 
@@ -109,8 +109,7 @@ export default function CheckTool() {
   const [crop, setCrop] = useState<Crop>("paddy");
   const [districtId, setDistrictId] = useState<string>("");
   const [wetness, setWetness] = useState<Wetness>("slightly_damp");
-  const [daysSinceHarvest, setDaysSinceHarvest] = useState<number | null>(1);
-  const [harvestDate, setHarvestDate] = useState<string>("");
+  const [daysSinceHarvest, setDaysSinceHarvest] = useState<number | null>(0);
   const [moisturePercent, setMoisturePercent] = useState<string>("");
   const [pacsRegistered, setPacsRegistered] = useState<PacsRegistration>("yes");
 
@@ -142,8 +141,8 @@ export default function CheckTool() {
       crop,
       districtId,
       wetness,
-      daysSinceHarvest: harvestDate ? null : daysSinceHarvest,
-      harvestDate: harvestDate || null,
+      daysSinceHarvest,
+      harvestDate: null,
       moisturePercent: parseOptionalFloat(moisturePercent),
       pacsRegistered,
       loanAmount: parseOptionalFloat(loanAmount),
@@ -342,22 +341,19 @@ export default function CheckTool() {
           </div>
         </fieldset>
 
-        {/* 4. Harvest timing */}
+        {/* 4. Sun drying progress */}
         <fieldset className="space-y-3">
           <legend className="text-lg font-bold text-slate-900">
-            4. When was it harvested?
+            4. Has your grain been drying in the sun?
           </legend>
           <div className="grid grid-cols-3 gap-3">
-            {HARVEST_DAY_PRESETS.map((preset) => {
-              const active = !harvestDate && daysSinceHarvest === preset.value;
+            {SUN_DRYING_PRESETS.map((preset) => {
+              const active = daysSinceHarvest === preset.value;
               return (
                 <button
                   key={preset.label}
                   type="button"
-                  onClick={() => {
-                    setHarvestDate("");
-                    setDaysSinceHarvest(preset.value);
-                  }}
+                  onClick={() => setDaysSinceHarvest(preset.value)}
                   aria-pressed={active}
                   className={`min-h-[48px] px-3 py-2 rounded-xl border-2 font-semibold text-base transition-colors cursor-pointer ${
                     active
@@ -369,21 +365,6 @@ export default function CheckTool() {
                 </button>
               );
             })}
-          </div>
-          <div className="pt-1">
-            <label
-              htmlFor="harvest-date"
-              className="block text-sm font-medium text-slate-700 mb-1"
-            >
-              Or pick exact harvest date (optional)
-            </label>
-            <input
-              id="harvest-date"
-              type="date"
-              value={harvestDate}
-              onChange={(e) => setHarvestDate(e.target.value)}
-              className="w-full sm:w-auto min-h-[48px] px-4 py-2 rounded-xl border-2 border-slate-300 bg-white text-slate-900 text-base"
-            />
           </div>
         </fieldset>
 
